@@ -1,0 +1,2562 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SWAASTHYA for Everything — Intelligent Health Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #040d1a;
+  --bg2: #071428;
+  --surface: #0a1e38;
+  --card: #0d2040;
+  --border: #0f2d52;
+  --accent: #00e5b0;
+  --accent2: #007bff;
+  --accent3: #ff6b35;
+  --accent4: #a855f7;
+  --text: #e8f4fd;
+  --muted: #7aa8c7;
+  --danger: #ff4444;
+  --warn: #ffaa00;
+  --success: #00cc88;
+  --glow: rgba(0,229,176,0.35);
+  --glow2: rgba(0,123,255,0.25);
+}
+[data-theme="light"] {
+  --bg: #f0f6ff;
+  --bg2: #e3eeff;
+  --surface: #d4e5ff;
+  --card: #ffffff;
+  --border: #b8d0f0;
+  --text: #0a1e38;
+  --muted: #3a6080;
+  --glow: rgba(0,229,176,0.2);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'Exo 2', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  overflow-x: hidden;
+  cursor: default !important;
+  transition: background 0.4s, color 0.4s;
+}
+a, button, select, input[type="file"], .chip, .hosp-card, .feature-card, .recipe-card, .check-card, .hosp-card, .session-card, .tip-card, .reminder-item, .map-dot, .menu-item, .nav-btn, .logo, .dots-btn, .theme-btn, .send-btn, .mic-btn, .btn-primary, .btn-outline {
+  cursor: pointer !important;
+}
+
+/* ===== ANIMATED MEDICAL BACKGROUND ===== */
+.med-bg {
+  position: fixed; inset: 0; z-index: 0; pointer-events: none;
+  overflow: hidden;
+}
+.med-icon {
+  position: absolute;
+  font-size: 28px;
+  opacity: 0;
+  animation: medFloat var(--dur, 20s) linear infinite var(--delay, 0s);
+  filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 20px var(--accent2));
+  color: var(--accent);
+}
+@keyframes medFloat {
+  0% { opacity: 0; transform: translateY(110vh) rotate(0deg) scale(0.7); }
+  10% { opacity: 0.18; }
+  90% { opacity: 0.12; }
+  100% { opacity: 0; transform: translateY(-10vh) rotate(360deg) scale(1.1); }
+}
+
+.bg-grid {
+  position: fixed; inset: 0; z-index: 0;
+  background-image: linear-gradient(rgba(0,229,176,0.04) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(0,229,176,0.04) 1px, transparent 1px);
+  background-size: 60px 60px;
+}
+.bg-orb {
+  position: fixed; border-radius: 50%; filter: blur(90px); pointer-events: none; z-index: 0;
+  animation: orbFloat 10s ease-in-out infinite;
+}
+.orb1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(0,80,160,0.25) 0%, transparent 70%); top: -100px; left: -100px; }
+.orb2 { width: 400px; height: 400px; background: radial-gradient(circle, rgba(0,80,40,0.2) 0%, transparent 70%); bottom: 0; right: -100px; animation-delay: 3s; }
+.orb3 { width: 350px; height: 350px; background: radial-gradient(circle, rgba(100,0,160,0.15) 0%, transparent 70%); top: 50%; left: 40%; animation-delay: 6s; }
+@keyframes orbFloat {
+  0%,100% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(30px,-30px) scale(1.15); }
+}
+
+/* ===== NAVBAR ===== */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 28px;
+  background: rgba(4,13,26,0.88);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid rgba(0,229,176,0.12);
+}
+[data-theme="light"] nav { background: rgba(240,246,255,0.92); border-bottom-color: rgba(0,100,180,0.15); }
+
+.logo {
+  display: flex; align-items: center; gap: 10px;
+  font-family: 'Rajdhani', sans-serif;
+  font-size: 22px; font-weight: 700;
+  text-decoration: none;
+  animation: logoPulse 3s ease-in-out infinite;
+}
+.logo-icon {
+  width: 42px; height: 42px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  box-shadow: 0 0 16px rgba(0,229,176,0.5), 0 0 32px rgba(0,229,176,0.2);
+  animation: iconGlow 2s ease-in-out infinite;
+}
+@keyframes iconGlow {
+  0%,100% { box-shadow: 0 0 16px rgba(0,229,176,0.5), 0 0 32px rgba(0,229,176,0.2); }
+  50% { box-shadow: 0 0 28px rgba(0,229,176,0.8), 0 0 56px rgba(0,229,176,0.4), 0 0 80px rgba(0,123,255,0.3); }
+}
+/* Logo text uses Indian flag colors */
+.logo-text { letter-spacing: 1px; display: flex; align-items: center; gap: 4px; }
+.logo-swaasthya {
+  background: linear-gradient(135deg, #FF9933, #FF8C00);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  font-weight: 700;
+}
+.logo-for { color: #FFFFFF; font-weight: 600; }
+.logo-everything { color: #00E5B0; font-weight: 700; }
+
+@keyframes shimmer { to { background-position: 200% center; } }
+@keyframes logoPulse { 0%,100%{filter:drop-shadow(0 0 0px transparent)} 50%{filter:drop-shadow(0 0 12px rgba(0,229,176,0.4))} }
+
+.nav-center {
+  display: flex; gap: 4px; flex-wrap: wrap;
+}
+.nav-btn {
+  padding: 7px 14px; border-radius: 8px; border: none;
+  font-family: 'Exo 2', sans-serif; font-size: 12px; font-weight: 500;
+  color: var(--muted); background: transparent;
+  transition: all 0.2s; white-space: nowrap;
+}
+.nav-btn:hover, .nav-btn.active {
+  color: var(--accent); background: rgba(0,229,176,0.1);
+  text-shadow: 0 0 12px rgba(0,229,176,0.6);
+}
+
+.nav-right { display: flex; align-items: center; gap: 10px; }
+
+.theme-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  transition: all 0.3s;
+}
+.theme-btn:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,229,176,0.4); }
+
+.menu-wrap { position: relative; }
+.dots-btn {
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid var(--border);
+  background: var(--surface); color: var(--text);
+  display: flex; align-items: center; justify-content: center; font-size: 18px;
+  transition: all 0.3s;
+}
+.dots-btn:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,229,176,0.4); }
+.menu-dropdown {
+  display: none; position: absolute; top: 46px; right: 0;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 10px; width: 220px;
+  box-shadow: 0 16px 48px rgba(0,0,0,0.4);
+  z-index: 300;
+}
+.menu-dropdown.open { display: block; animation: fadeIn 0.2s ease; }
+.menu-item {
+  padding: 10px 14px; border-radius: 8px;
+  font-size: 13px; display: flex; align-items: center; gap: 10px;
+  transition: background 0.2s;
+}
+.menu-item:hover { background: rgba(0,229,176,0.1); color: var(--accent); }
+.menu-divider { height: 1px; background: var(--border); margin: 6px 0; }
+
+.lang-sel {
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 7px 10px; border-radius: 8px;
+  font-family: 'Exo 2', sans-serif; font-size: 12px;
+  outline: none;
+}
+.lang-sel:focus { border-color: var(--accent); }
+
+/* ===== PAGES ===== */
+#app { position: relative; z-index: 1; }
+.page { display: none; min-height: 100vh; padding: 88px 32px 80px; }
+.page.active { display: block; }
+
+/* ===== HERO ===== */
+#home { padding: 0; }
+#hero {
+  min-height: 100vh; display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  text-align: center; position: relative; padding: 100px 32px 80px;
+}
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  border: 1px solid var(--accent); padding: 7px 20px; border-radius: 100px;
+  font-size: 12px; color: var(--accent); margin-bottom: 28px;
+  background: rgba(0,229,176,0.06);
+  animation: fadeInDown 0.8s ease;
+  box-shadow: 0 0 20px rgba(0,229,176,0.2), inset 0 0 20px rgba(0,229,176,0.05);
+}
+.hero-tag-dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; animation: pulse 1.5s infinite; }
+
+.hero-title {
+  font-family: 'Rajdhani', sans-serif;
+  font-size: clamp(46px, 8vw, 92px);
+  font-weight: 700; line-height: 1.05;
+  margin-bottom: 20px;
+  animation: fadeInUp 0.9s ease 0.2s both;
+}
+/* Indian flag colored hero title */
+.title-swaasthya {
+  color: #FF9933;
+  filter: drop-shadow(0 0 18px rgba(255,153,51,0.6));
+  animation: neonPulse 2.5s ease-in-out infinite;
+}
+.title-for {
+  color: #FFFFFF;
+  font-size: 0.65em;
+  font-weight: 500;
+  margin: 0 8px;
+}
+.title-everything {
+  color: #00E5B0;
+  filter: drop-shadow(0 0 18px rgba(0,229,176,0.6));
+  animation: neonPulse 2.5s ease-in-out infinite 0.5s;
+}
+
+@keyframes neonPulse {
+  0%,100% { filter: drop-shadow(0 0 10px currentColor); }
+  50% { filter: drop-shadow(0 0 26px currentColor) drop-shadow(0 0 50px currentColor); }
+}
+
+.hero-sub {
+  font-size: 17px; color: var(--muted); max-width: 620px; line-height: 1.8;
+  margin-bottom: 36px; animation: fadeInUp 0.9s ease 0.35s both;
+}
+
+.quote-ticker {
+  overflow: hidden; width: 100%; margin-bottom: 36px;
+  border-top: 1px solid rgba(0,229,176,0.15); border-bottom: 1px solid rgba(0,229,176,0.15);
+  padding: 10px 0;
+}
+.quote-track {
+  display: flex; gap: 80px; white-space: nowrap;
+  animation: ticker 35s linear infinite;
+  font-size: 13px; color: var(--accent); font-style: italic;
+}
+@keyframes ticker { from{transform:translateX(0)} to{transform:translateX(-50%)} }
+
+.hero-btns {
+  display: flex; gap: 14px; flex-wrap: wrap; justify-content: center;
+  animation: fadeInUp 0.9s ease 0.5s both;
+}
+.btn-primary {
+  padding: 13px 30px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  color: #000; font-weight: 700; font-size: 14px; border: none;
+  transition: transform 0.2s, box-shadow 0.2s;
+  font-family: 'Exo 2', sans-serif;
+  position: relative; overflow: hidden;
+  box-shadow: 0 0 20px rgba(0,229,176,0.4);
+}
+.btn-primary::after { content:''; position:absolute; inset:0; background:rgba(255,255,255,0.15); transform:translateX(-100%); transition:transform 0.3s; }
+.btn-primary:hover::after { transform:translateX(0); }
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 16px 40px rgba(0,229,176,0.5), 0 0 60px rgba(0,229,176,0.3); }
+.btn-outline {
+  padding: 13px 30px; border-radius: 12px;
+  border: 1.5px solid var(--border); background: transparent;
+  color: var(--text); font-weight: 500; font-size: 14px;
+  transition: all 0.2s; font-family: 'Exo 2', sans-serif;
+}
+.btn-outline:hover { border-color: var(--accent); color: var(--accent); background: rgba(0,229,176,0.07); box-shadow: 0 0 20px rgba(0,229,176,0.2); }
+
+.stats-bar { display: flex; gap: 44px; margin-top: 64px; flex-wrap: wrap; justify-content: center; animation: fadeInUp 0.9s ease 0.65s both; }
+.stat { text-align: center; }
+.stat-num {
+  font-family: 'Rajdhani', sans-serif; font-size: 38px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.stat-label { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+.floating-cards { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.float-card {
+  position: absolute; background: rgba(10,30,56,0.85); border: 1px solid rgba(0,229,176,0.2);
+  border-radius: 12px; padding: 10px 14px; font-size: 12px;
+  display: flex; align-items: center; gap: 8px; backdrop-filter: blur(10px);
+  box-shadow: 0 0 20px rgba(0,229,176,0.1);
+}
+.fc1 { top: 22%; left: 5%; animation: floatY 4s ease-in-out infinite; }
+.fc2 { top: 38%; right: 5%; animation: floatY 5s ease-in-out infinite 1.2s; }
+.fc3 { bottom: 22%; left: 8%; animation: floatY 4.5s ease-in-out infinite 2.3s; }
+.fc4 { top: 60%; right: 4%; animation: floatY 5.5s ease-in-out infinite 0.5s; }
+@keyframes floatY { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-16px)} }
+
+/* ===== SECTION STYLES ===== */
+.section-header { text-align: center; margin-bottom: 52px; }
+.section-tag {
+  display: inline-block; padding: 4px 16px; border-radius: 100px;
+  background: rgba(0,229,176,0.08); border: 1px solid rgba(0,229,176,0.25);
+  font-size: 11px; color: var(--accent); margin-bottom: 14px; letter-spacing: 1.5px; text-transform: uppercase;
+}
+.section-title { font-family: 'Rajdhani', sans-serif; font-size: clamp(26px, 4vw, 46px); font-weight: 700; }
+.section-sub { color: var(--muted); margin-top: 10px; font-size: 15px; }
+
+/* ===== FEATURE CARDS ===== */
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.feature-card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.feature-card::before {
+  content:''; position:absolute; top:0; left:0; right:0; height:2px;
+  background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  transform: translateX(-100%); transition: transform 0.5s;
+}
+.feature-card:hover::before { transform: translateX(100%); }
+.feature-card::after {
+  content:''; position:absolute; inset:0;
+  background: radial-gradient(circle at var(--mx,50%) var(--my,50%), rgba(0,229,176,0.06) 0%, transparent 60%);
+  opacity: 0; transition: opacity 0.3s;
+}
+.feature-card:hover::after { opacity: 1; }
+.feature-card:hover { border-color: rgba(0,229,176,0.3); transform: translateY(-5px); box-shadow: 0 20px 40px rgba(0,0,0,0.3), 0 0 30px rgba(0,229,176,0.1); }
+.card-icon { width: 50px; height: 50px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-bottom: 18px; }
+.card-title { font-family: 'Rajdhani', sans-serif; font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+.card-desc { color: var(--muted); font-size: 13px; line-height: 1.75; }
+
+/* ===== PANEL ===== */
+.panel {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 28px; margin-bottom: 20px;
+}
+.panel h3 { font-family: 'Rajdhani', sans-serif; font-size: 20px; font-weight: 700; margin-bottom: 20px; }
+
+/* ===== FORMS ===== */
+.form-group { margin-bottom: 18px; }
+.form-label { font-size: 12px; color: var(--muted); margin-bottom: 7px; display: block; letter-spacing: 0.5px; }
+.form-input, .form-textarea, .form-select {
+  width: 100%; background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); padding: 11px 14px; border-radius: 10px;
+  font-family: 'Exo 2', sans-serif; font-size: 13px;
+  transition: border-color 0.2s, box-shadow 0.2s; outline: none;
+}
+.form-textarea { resize: vertical; min-height: 90px; }
+.form-input:focus, .form-textarea:focus, .form-select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px rgba(0,229,176,0.1), 0 0 16px rgba(0,229,176,0.15);
+}
+
+.chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+.chip {
+  padding: 5px 13px; border-radius: 100px; border: 1px solid var(--border);
+  font-size: 12px; transition: all 0.2s; background: var(--surface); color: var(--muted);
+}
+.chip:hover, .chip.sel { border-color: var(--accent); color: var(--accent); background: rgba(0,229,176,0.08); box-shadow: 0 0 10px rgba(0,229,176,0.2); }
+
+/* ===== CHATBOT ===== */
+.chat-container { max-width: 840px; margin: 0 auto; }
+.chat-window {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  height: 460px; overflow-y: auto; padding: 22px;
+  display: flex; flex-direction: column; gap: 14px; margin-bottom: 14px;
+  scroll-behavior: smooth;
+}
+.chat-window::-webkit-scrollbar { width: 4px; }
+.chat-window::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+.msg { display: flex; gap: 10px; animation: msgIn 0.3s ease; }
+.msg.user { flex-direction: row-reverse; }
+@keyframes msgIn { from{opacity:0;transform:translateY(8px)} }
+.msg-avatar {
+  width: 34px; height: 34px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center; font-size: 15px; flex-shrink: 0;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 12px rgba(0,229,176,0.4);
+}
+.msg.user .msg-avatar { background: var(--surface); border: 1px solid var(--border); box-shadow: none; }
+.msg-bubble {
+  max-width: 76%; padding: 12px 16px; border-radius: 16px;
+  font-size: 13px; line-height: 1.75;
+}
+.msg.bot .msg-bubble { background: var(--surface); border: 1px solid var(--border); border-bottom-left-radius: 4px; }
+.msg.user .msg-bubble { background: linear-gradient(135deg, rgba(0,229,176,0.15), rgba(0,123,255,0.15)); border: 1px solid rgba(0,229,176,0.25); border-bottom-right-radius: 4px; }
+.chat-input-row { display: flex; gap: 10px; }
+.chat-input {
+  flex: 1; background: var(--card); border: 1px solid var(--border);
+  color: var(--text); padding: 12px 16px; border-radius: 12px;
+  font-family: 'Exo 2', sans-serif; font-size: 13px; outline: none; transition: border-color 0.2s;
+}
+.chat-input:focus { border-color: var(--accent); box-shadow: 0 0 16px rgba(0,229,176,0.15); }
+.send-btn {
+  padding: 12px 22px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  border: none; color: #000; font-weight: 700;
+  transition: transform 0.2s, box-shadow 0.2s; font-size: 16px;
+  box-shadow: 0 0 16px rgba(0,229,176,0.3);
+}
+.send-btn:hover { transform: scale(1.05); box-shadow: 0 8px 24px rgba(0,229,176,0.5); }
+/* Mic button */
+.mic-btn {
+  padding: 12px 16px; border-radius: 12px;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text); font-size: 18px;
+  transition: all 0.2s;
+}
+.mic-btn:hover { border-color: var(--accent3); color: var(--accent3); }
+.mic-btn.listening {
+  background: rgba(255,68,68,0.15); border-color: var(--danger);
+  color: var(--danger); animation: micPulse 1s ease-in-out infinite;
+}
+@keyframes micPulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,68,68,0.4)} 50%{box-shadow:0 0 0 10px rgba(255,68,68,0)} }
+.typing { display: flex; gap: 5px; align-items: center; padding: 12px 16px; }
+.dot { width: 7px; height: 7px; background: var(--muted); border-radius: 50%; animation: typeDot 1.4s infinite; }
+.dot:nth-child(2){animation-delay:0.2s} .dot:nth-child(3){animation-delay:0.4s}
+@keyframes typeDot { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-7px)} }
+
+/* ===== DASHBOARD ===== */
+.dash-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 24px; }
+.dash-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+  position: relative; overflow: hidden; transition: transform 0.3s;
+}
+.dash-card:hover { transform: translateY(-3px); }
+.dash-num { font-family: 'Rajdhani', sans-serif; font-size: 30px; font-weight: 700; }
+.dash-label { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.dash-trend { font-size: 11px; margin-top: 7px; color: var(--success); }
+.dash-glow { position:absolute; top:-20px; right:-20px; width:80px; height:80px; border-radius:50%; filter:blur(30px); opacity:0.25; }
+
+/* ===== BMI PAGE ===== */
+.bmi-result {
+  text-align: center; padding: 28px; border-radius: 20px;
+  border: 1px solid var(--border); background: var(--card);
+  animation: zoomIn 0.5s ease;
+}
+.bmi-val {
+  font-family: 'Rajdhani', sans-serif; font-size: 72px; font-weight: 700;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  animation: neonPulse 2s infinite;
+}
+
+/* ===== MAP ===== */
+.map-container {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  height: 420px; position: relative; overflow: hidden;
+}
+.map-canvas { width: 100%; height: 100%; }
+.map-dot {
+  position: absolute; width: 14px; height: 14px; border-radius: 50%;
+  transform: translate(-50%,-50%);
+  animation: mapPulse 2s ease-in-out infinite;
+}
+@keyframes mapPulse { 0%,100%{box-shadow:0 0 0 0 currentColor;} 50%{box-shadow:0 0 0 14px transparent;} }
+
+/* ===== APPOINTMENT ===== */
+.hospital-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 16px; margin-bottom: 24px; }
+.hosp-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  transition: all 0.3s; text-align: center;
+}
+.hosp-card:hover, .hosp-card.selected { border-color: var(--accent); background: rgba(0,229,176,0.05); box-shadow: 0 0 20px rgba(0,229,176,0.15); }
+.hosp-icon { font-size: 36px; margin-bottom: 10px; }
+.hosp-name { font-family: 'Rajdhani', sans-serif; font-size: 15px; font-weight: 600; }
+.hosp-sub { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed; bottom: 68px; right: 28px; z-index: 1000;
+  background: var(--card); border: 1px solid var(--accent);
+  border-radius: 12px; padding: 14px 18px;
+  display: flex; align-items: center; gap: 10px; font-size: 13px;
+  animation: toastIn 0.3s ease; box-shadow: 0 8px 32px rgba(0,0,0,0.4), 0 0 20px rgba(0,229,176,0.2);
+}
+@keyframes toastIn { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+
+/* ===== FOOTER BAR (replaces contact-bar) ===== */
+.footer-bar {
+  position: fixed; bottom: 0; left: 0; right: 0; z-index: 150;
+  background: rgba(4,13,26,0.96);
+  backdrop-filter: blur(16px);
+  border-top: 1px solid rgba(0,229,176,0.12);
+  padding: 10px 28px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 11px; color: var(--muted);
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.3);
+}
+[data-theme="light"] .footer-bar { background: rgba(240,246,255,0.96); }
+.footer-bar a { color: var(--muted); text-decoration: none; }
+.footer-bar a:hover { color: var(--accent); }
+.footer-team { color: #fff; font-weight: 700; font-size: 12px; letter-spacing: 1px; animation: teamGlow 2s infinite; }
+@keyframes teamGlow { 0%,100%{text-shadow:0 0 6px rgba(0,229,176,0.5)} 50%{text-shadow:0 0 14px rgba(0,229,176,0.9), 0 0 28px rgba(0,229,176,0.5)} }
+.footer-contact { color: var(--accent); font-weight: 600; }
+
+/* ===== HEALTH TIPS ===== */
+.tips-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.tip-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  display: flex; gap: 14px; align-items: flex-start; transition: all 0.3s;
+}
+.tip-card:hover { border-color: rgba(0,229,176,0.3); transform: translateX(4px); }
+.tip-icon { font-size: 26px; flex-shrink: 0; }
+.tip-text { font-size: 13px; line-height: 1.7; color: var(--muted); }
+.tip-title { font-weight: 600; color: var(--text); margin-bottom: 4px; font-size: 14px; }
+
+/* ===== RECIPE ===== */
+.recipe-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px;
+  overflow: hidden; transition: all 0.3s;
+}
+.recipe-card:hover { transform: translateY(-5px); box-shadow: 0 16px 40px rgba(0,0,0,0.3); border-color: rgba(0,229,176,0.25); }
+.recipe-img { width: 100%; height: 150px; display: flex; align-items: center; justify-content: center; font-size: 64px; }
+.recipe-body { padding: 18px; }
+.recipe-title { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; }
+.recipe-tag { display: inline-block; padding: 3px 10px; border-radius: 100px; font-size: 10px; margin-top: 6px; }
+.recipe-desc { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.6; }
+
+/* ===== DOCTOR SESSIONS ===== */
+.session-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 20px;
+  display: flex; gap: 18px; align-items: center; transition: all 0.3s; margin-bottom: 14px;
+}
+.session-card:hover { border-color: rgba(0,229,176,0.3); }
+.doc-avatar {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0;
+  box-shadow: 0 0 16px rgba(0,229,176,0.3);
+}
+.session-info { flex: 1; }
+.session-name { font-family: 'Rajdhani', sans-serif; font-size: 16px; font-weight: 700; }
+.session-meta { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.session-badge {
+  padding: 4px 12px; border-radius: 100px; font-size: 11px; font-weight: 600;
+  background: rgba(0,229,176,0.1); color: var(--accent); border: 1px solid rgba(0,229,176,0.2);
+}
+
+/* ===== REMINDER ===== */
+.reminder-item {
+  background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px;
+  display: flex; align-items: center; gap: 16px; margin-bottom: 10px; transition: all 0.3s;
+}
+.reminder-item:hover { border-color: rgba(0,229,176,0.25); }
+.reminder-icon { font-size: 24px; }
+.reminder-info { flex: 1; }
+.reminder-name { font-weight: 600; font-size: 14px; }
+.reminder-time { font-size: 12px; color: var(--muted); margin-top: 3px; }
+.r-badge { padding: 4px 12px; border-radius: 100px; font-size: 11px; }
+
+/* ===== CHECKUP ===== */
+.check-card {
+  background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px;
+  text-align: center; transition: all 0.3s;
+}
+.check-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: 0 12px 30px rgba(0,229,176,0.15); }
+.check-icon { font-size: 40px; margin-bottom: 12px; animation: checkGlow 2s ease-in-out infinite; }
+@keyframes checkGlow { 0%,100%{filter:drop-shadow(0 0 0px transparent)} 50%{filter:drop-shadow(0 0 10px rgba(0,229,176,0.6))} }
+
+/* ===== URGENCY BADGES ===== */
+.urgency-badge { display:inline-flex;align-items:center;gap:7px; padding:7px 14px; border-radius:100px; font-weight:600; font-size:13px; }
+.urgency-low  { background:rgba(0,204,136,0.12); color:var(--success); border:1px solid rgba(0,204,136,0.25); }
+.urgency-med  { background:rgba(255,170,0,0.12); color:var(--warn);    border:1px solid rgba(255,170,0,0.25); }
+.urgency-high { background:rgba(255,68,68,0.12);  color:var(--danger);  border:1px solid rgba(255,68,68,0.25); }
+
+/* ===== DISCLAIMER ===== */
+.disclaimer {
+  background: rgba(255,170,0,0.07); border: 1px solid rgba(255,170,0,0.18);
+  border-radius: 10px; padding: 11px 14px; font-size: 12px; color: var(--warn);
+  margin-bottom: 18px; display: flex; gap: 8px; align-items: flex-start;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeInDown { from{opacity:0;transform:translateY(-20px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeInUp   { from{opacity:0;transform:translateY(26px)}  to{opacity:1;transform:translateY(0)} }
+@keyframes zoomIn     { from{opacity:0;transform:scale(0.88)} to{opacity:1;transform:scale(1)} }
+@keyframes slideIn    { from{opacity:0;transform:translateX(20px)} to{opacity:1;transform:translateX(0)} }
+@keyframes fadeIn     { from{opacity:0} to{opacity:1} }
+@keyframes pulse      { 0%,100%{box-shadow:0 0 0 0 rgba(0,229,176,0.4)} 50%{box-shadow:0 0 0 8px rgba(0,229,176,0)} }
+@keyframes blink      { 0%,100%{opacity:1} 50%{opacity:0} }
+.slide-in { animation: slideIn 0.5s ease; }
+.zoom-in  { animation: zoomIn 0.5s ease; }
+
+::-webkit-scrollbar { width: 5px; }
+::-webkit-scrollbar-track { background: var(--bg); }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+@media (max-width: 768px) {
+  nav { padding: 10px 16px; }
+  .nav-center { display: none; }
+  .page { padding: 78px 16px 70px; }
+  .dash-grid { grid-template-columns: repeat(2,1fr); }
+  .hero-title { font-size: 36px; }
+  .fc1,.fc2,.fc3,.fc4 { display: none; }
+  .stats-bar { gap: 24px; }
+  .footer-bar { padding: 8px 12px; font-size: 10px; }
+}
+
+/* QR Section */
+.qr-box {
+  background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 32px;
+  text-align: center; max-width: 400px; margin: 0 auto;
+}
+.qr-code { font-size: 120px; margin: 20px 0; animation: neonPulse 3s infinite; }
+.qr-input { display: flex; flex-direction: column; gap: 12px; }
+
+/* Progress bar */
+.progress-bar-bg { height: 8px; background: var(--surface); border-radius: 4px; overflow: hidden; margin: 8px 0; }
+.progress-bar { height: 100%; border-radius: 4px; transition: width 1s ease; background: linear-gradient(90deg, var(--accent), var(--accent2)); box-shadow: 0 0 8px rgba(0,229,176,0.4); }
+</style>
+</head>
+<body>
+
+<!-- ANIMATED MEDICAL BACKGROUND ICONS -->
+<div class="med-bg" id="medBg"></div>
+<div class="bg-grid"></div>
+<div class="bg-orb orb1"></div>
+<div class="bg-orb orb2"></div>
+<div class="bg-orb orb3"></div>
+
+<!-- NAVBAR -->
+<nav>
+  <div class="logo" onclick="goto('home')">
+    <div class="logo-icon">⚕</div>
+    <span class="logo-text">
+      <span class="logo-swaasthya" id="logoSwaasthya">SWAASTHYA</span>
+      <span class="logo-for" id="logoFor">&nbsp;for&nbsp;</span>
+      <span class="logo-everything" id="logoEverything">Everything</span>
+    </span>
+  </div>
+
+  <div class="nav-center">
+    <button class="nav-btn active" onclick="goto('home')" data-nav="home" data-tk="navHome">Home</button>
+    <button class="nav-btn" onclick="goto('chat')" data-nav="chat" data-tk="navChat">AI Chat</button>
+    <button class="nav-btn" onclick="goto('triage')" data-nav="triage" data-tk="navTriage">Triage</button>
+    <button class="nav-btn" onclick="goto('appt')" data-nav="appt" data-tk="navAppt">Appointments</button>
+    <button class="nav-btn" onclick="goto('bmi')" data-nav="bmi" data-tk="navBmi">BMI</button>
+    <button class="nav-btn" onclick="goto('medicine')" data-nav="medicine" data-tk="navMedicine">Medicine</button>
+    <button class="nav-btn" onclick="goto('map')" data-nav="map" data-tk="navMap">Find Hospital</button>
+    <button class="nav-btn" onclick="goto('cooking')" data-nav="cooking" data-tk="navCooking">Healthy Food</button>
+    <button class="nav-btn" onclick="goto('sessions')" data-nav="sessions" data-tk="navSessions">Dr. Sessions</button>
+    <button class="nav-btn" onclick="goto('checkup')" data-nav="checkup" data-tk="navCheckup">Checkups</button>
+    <button class="nav-btn" onclick="goto('baby')" data-nav="baby" data-tk="navBaby">Baby Care</button>
+    <button class="nav-btn" onclick="goto('tips')" data-nav="tips" data-tk="navTips">Health Tips</button>
+  </div>
+
+  <div class="nav-right">
+    <select class="lang-sel" id="globalLang" onchange="setLang(this.value)">
+      <option value="en">🇬🇧 English</option>
+      <option value="hi">🇮🇳 हिन्दी</option>
+      <option value="te">🇮🇳 తెలుగు</option>
+    </select>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()" title="Toggle Theme">🌙</button>
+    <div class="menu-wrap">
+      <button class="dots-btn" onclick="toggleMenu()" title="More options">⋮</button>
+      <div class="menu-dropdown" id="menuDrop">
+        <div class="menu-item" onclick="goto('reminder')">⏰ <span data-tk="menuReminder">Medication Reminders</span></div>
+        <div class="menu-item" onclick="goto('delivery')">🚚 <span data-tk="menuDelivery">Medicine Delivery</span></div>
+        <div class="menu-item" onclick="goto('retinal')">👁 <span data-tk="menuRetinal">Retinal Health</span></div>
+        <div class="menu-item" onclick="goto('prescription')">📄 <span data-tk="menuPrescription">Prescription Download</span></div>
+        <div class="menu-item" onclick="goto('qr')">📷 <span data-tk="menuQr">QR Scanner</span></div>
+        <div class="menu-divider"></div>
+        <div class="menu-item" onclick="showToast('📧 chandana@gmail.com | Invented by WebQuad')">📞 <span data-tk="menuContact">Contact Us</span></div>
+        <div class="menu-item" onclick="showToast('🏥 SWAASTHYA for Everything v1.0 — AI Powered Healthcare')">ℹ <span data-tk="menuAbout">About</span></div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<div id="app">
+
+<!-- ===================== HOME ===================== -->
+<section id="home" class="page active" style="padding:0;">
+  <div id="hero">
+    <div class="floating-cards">
+      <div class="float-card fc1">🟢 <span style="color:var(--success)" data-tk="fc1">Patient Triaged ✓</span></div>
+      <div class="float-card fc2">💊 <span data-tk="fc2">Medication reminder sent</span></div>
+      <div class="float-card fc3">🏥 <span data-tk="fc3">Nearest hospital: 1.2 km</span></div>
+      <div class="float-card fc4">❤️ <span data-tk="fc4">Heart rate: <b style="color:var(--accent)">72 bpm</b></span></div>
+    </div>
+    <div class="hero-tag"><div class="hero-tag-dot"></div> <span data-tk="heroTag">AI-Powered Healthcare Platform for All</span></div>
+    <h1 class="hero-title">
+      <span data-tk="heroTitleLine1">Your Health,</span><br>
+      <span class="title-swaasthya" id="heroSwaasthya">SWAASTHYA</span>
+      <span class="title-for" id="heroFor"> for </span>
+      <span class="title-everything" id="heroEverything">Everything</span>
+    </h1>
+
+    <div class="quote-ticker">
+      <div class="quote-track" id="quoteTicker">
+        <span>💚 "Health is not just the absence of disease, it's a complete state of well-being."</span>
+        <span>🧬 "AI doesn't replace doctors — it empowers them and connects you faster."</span>
+        <span>🌿 "Your daily habits are the medicine your future self will thank you for."</span>
+        <span>🤖 "SWAASTHYA for Everything — Your 24/7 health companion that never sleeps."</span>
+        <span>🏃 "Prevention today, protection forever — start your health journey now."</span>
+        <span>💊 "Right medicine, right time, right dose — we help you never miss a beat."</span>
+        <span>🌍 "Healthcare should be accessible to every corner of every village."</span>
+        <span>❤️ "A healthier you builds a healthier nation — one check-up at a time."</span>
+        <span>💚 "Health is not just the absence of disease, it's a complete state of well-being."</span>
+        <span>🧬 "AI doesn't replace doctors — it empowers them and connects you faster."</span>
+        <span>🌿 "Your daily habits are the medicine your future self will thank you for."</span>
+        <span>🤖 "SWAASTHYA for Everything — Your 24/7 health companion that never sleeps."</span>
+        <span>🏃 "Prevention today, protection forever — start your health journey now."</span>
+        <span>💊 "Right medicine, right time, right dose — we help you never miss a beat."</span>
+        <span>🌍 "Healthcare should be accessible to every corner of every village."</span>
+        <span>❤️ "A healthier you builds a healthier nation — one check-up at a time."</span>
+      </div>
+    </div>
+
+    <p class="hero-sub" id="heroSub" data-tk="heroSub">From AI-powered triage to home medicine delivery, from doctor consultations to baby care — SWAASTHYA for Everything is your complete health ecosystem, available 24/7 in your language.</p>
+    <div class="hero-btns">
+      <button class="btn-primary" onclick="goto('chat')" data-tk="btnTalkAI">🤖 Talk to AI Doctor →</button>
+      <button class="btn-primary" style="background:linear-gradient(135deg,var(--accent3),var(--accent4))" onclick="goto('appt')" data-tk="btnBookAppt">📅 Book Appointment</button>
+      <button class="btn-outline" onclick="goto('triage')" data-tk="btnCheckSymptoms">🔍 Check Symptoms</button>
+    </div>
+    <div class="stats-bar">
+      <div class="stat"><div class="stat-num" data-target="50000">0</div><div class="stat-label" data-tk="statPatients">Patients Served</div></div>
+      <div class="stat"><div class="stat-num" data-target="98">0</div><div class="stat-label" data-tk="statAccuracy">% AI Accuracy</div></div>
+      <div class="stat"><div class="stat-num" data-target="3">0</div><div class="stat-label" data-tk="statLanguages">Languages</div></div>
+      <div class="stat"><div class="stat-num" data-target="500">0</div><div class="stat-label" data-tk="statHospitals">Partner Hospitals</div></div>
+      <div class="stat"><div class="stat-num" data-target="10">0</div><div class="stat-label" data-tk="statDelivery">Min Delivery</div></div>
+    </div>
+  </div>
+
+  <div style="padding:80px 32px;max-width:1200px;margin:0 auto;">
+    <div class="section-header">
+      <div class="section-tag" data-tk="featureTag">Complete Healthcare Ecosystem</div>
+      <h2 class="section-title" data-tk="featureTitle">Everything You Need, One Platform</h2>
+      <p class="section-sub" data-tk="featureSub">From diagnosis to delivery — AI-powered care at your fingertips</p>
+    </div>
+    <div class="cards-grid">
+      <div class="feature-card" onclick="goto('chat')">
+        <div class="card-icon" style="background:rgba(0,229,176,0.1);color:var(--accent);">🤖</div>
+        <div class="card-title" data-tk="fc_chatTitle">AI Health Chatbot</div>
+        <div class="card-desc" data-tk="fc_chatDesc">24/7 intelligent health assistant powered by medical datasets. Get prescription, diet, and exercise plans instantly by uploading your reports.</div>
+      </div>
+      <div class="feature-card" onclick="goto('appt')">
+        <div class="card-icon" style="background:rgba(0,123,255,0.1);color:var(--accent2);">📅</div>
+        <div class="card-title" data-tk="fc_apptTitle">Online Appointments</div>
+        <div class="card-desc" data-tk="fc_apptDesc">Book appointments at nearby specialty hospitals — skin care, ENT, dental, cardiac, and more. Upload reports directly to your doctor.</div>
+      </div>
+      <div class="feature-card" onclick="goto('bmi')">
+        <div class="card-icon" style="background:rgba(168,85,247,0.1);color:var(--accent4);">⚖️</div>
+        <div class="card-title" data-tk="fc_bmiTitle">BMI Calculator</div>
+        <div class="card-desc" data-tk="fc_bmiDesc">Calculate your Body Mass Index with personalized diet and exercise recommendations for healthy weight management.</div>
+      </div>
+      <div class="feature-card" onclick="goto('map')">
+        <div class="card-icon" style="background:rgba(255,107,53,0.1);color:var(--accent3);">🗺️</div>
+        <div class="card-title" data-tk="fc_mapTitle">Hospital Finder</div>
+        <div class="card-desc" data-tk="fc_mapDesc">Find nearest hospitals using quantum-optimized routing. Get shortest path to specialized medical care near you.</div>
+      </div>
+      <div class="feature-card" onclick="goto('delivery')">
+        <div class="card-icon" style="background:rgba(0,229,176,0.1);color:var(--accent);">🚚</div>
+        <div class="card-title" data-tk="fc_delTitle">10-Min Medicine Delivery</div>
+        <div class="card-desc" data-tk="fc_delDesc">Order medicines from nearby pharmacies. Lightning-fast delivery to your doorstep within 10 minutes.</div>
+      </div>
+      <div class="feature-card" onclick="goto('reminder')">
+        <div class="card-icon" style="background:rgba(255,170,0,0.1);color:var(--warn);">⏰</div>
+        <div class="card-title" data-tk="fc_remTitle">Smart Reminders</div>
+        <div class="card-desc" data-tk="fc_remDesc">Never miss medication. Get reminders for medicines, syrups, appointments, and prenatal check-ups — especially helpful for expecting mothers.</div>
+      </div>
+      <div class="feature-card" onclick="goto('cooking')">
+        <div class="card-icon" style="background:rgba(0,204,136,0.1);color:var(--success);">🥗</div>
+        <div class="card-title" data-tk="fc_cookTitle">Healthy Recipes</div>
+        <div class="card-desc" data-tk="fc_cookDesc">Personalized recipes for weight gain, weight loss, diabetes, heart health, and more — with beautiful food visuals.</div>
+      </div>
+      <div class="feature-card" onclick="goto('sessions')">
+        <div class="card-icon" style="background:rgba(0,123,255,0.1);color:var(--accent2);">👨‍⚕️</div>
+        <div class="card-title" data-tk="fc_sesTitle">Doctor Sessions</div>
+        <div class="card-desc" data-tk="fc_sesDesc">Attend live or recorded sessions by specialist doctors. Register for health awareness programs and online consultations.</div>
+      </div>
+      <div class="feature-card" onclick="goto('checkup')">
+        <div class="card-icon" style="background:rgba(255,68,68,0.1);color:var(--danger);">🩺</div>
+        <div class="card-title" data-tk="fc_checkTitle">Basic Health Checkups</div>
+        <div class="card-desc" data-tk="fc_checkDesc">Monitor blood pressure, heart rate, hemoglobin, diabetes, step count, vitamin levels, and more using AI algorithms.</div>
+      </div>
+      <div class="feature-card" onclick="goto('retinal')">
+        <div class="card-icon" style="background:rgba(168,85,247,0.1);color:var(--accent4);">👁️</div>
+        <div class="card-title" data-tk="fc_eyeTitle">Retinal Health</div>
+        <div class="card-desc" data-tk="fc_eyeDesc">Enter your sight values and get personalized screen-time limits, eye exercises, and food tips for healthy vision.</div>
+      </div>
+      <div class="feature-card" onclick="goto('baby')">
+        <div class="card-icon" style="background:rgba(255,170,0,0.1);color:var(--warn);">👶</div>
+        <div class="card-title" data-tk="fc_babyTitle">Baby Care</div>
+        <div class="card-desc" data-tk="fc_babyDesc">Complete guide for infant feeding, developmental milestones, disease symptoms, vaccination schedules, and care tips.</div>
+      </div>
+      <div class="feature-card" onclick="goto('tips')">
+        <div class="card-icon" style="background:rgba(0,229,176,0.1);color:var(--accent);">💡</div>
+        <div class="card-title" data-tk="fc_tipsTitle">Health Tips</div>
+        <div class="card-desc" data-tk="fc_tipsDesc">Daily evidence-based health tips every person should know and follow for a longer, healthier, happier life.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== AI CHATBOT ===================== -->
+<section id="chat" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="chatTag">AI Powered</div>
+    <h2 class="section-title" data-tk="chatTitle">SWAASTHYA Health Assistant</h2>
+    <p class="section-sub" data-tk="chatSub">Upload reports, ask symptoms, get personalized health guidance — in your language</p>
+  </div>
+  <div class="chat-container slide-in">
+    <div class="disclaimer">⚠️ <span data-tk="chatDisclaimer">This AI provides general health education only. For emergencies, contact 108. Always consult a licensed physician for medical advice.</span></div>
+    <div style="display:flex;gap:7px;flex-wrap:wrap;margin-bottom:14px;" id="chatLangPills">
+      <button class="chip sel" onclick="setChatLang('en',this)">English</button>
+      <button class="chip" onclick="setChatLang('hi',this)">हिन्दी</button>
+      <button class="chip" onclick="setChatLang('te',this)">తెలుగు</button>
+    </div>
+    <div class="chat-window" id="chatWindow"></div>
+    <div style="display:flex;gap:8px;margin-bottom:10px;align-items:center;">
+      <label style="font-size:12px;color:var(--muted);" data-tk="uploadLabel">📎 Upload Report:</label>
+      <input type="file" id="reportFile" accept=".pdf,.jpg,.png" style="font-size:12px;color:var(--muted);background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:6px 10px;" onchange="handleReportUpload(this)">
+    </div>
+    <div class="chat-input-row">
+      <input class="chat-input" id="chatInput" data-tk-ph="chatPlaceholder" placeholder="Ask me about your health, symptoms, diet, medicines..." onkeydown="if(event.key==='Enter')sendChat()">
+      <button class="mic-btn" id="micBtn" onclick="toggleMic()" title="Voice input">🎤</button>
+      <button class="send-btn" onclick="sendChat()">➤</button>
+    </div>
+    <div id="micStatus" style="font-size:11px;color:var(--muted);margin-top:5px;display:none;" data-tk="micListening">🎤 Listening... speak now</div>
+    <div style="margin-top:10px;display:flex;gap:7px;flex-wrap:wrap;">
+      <span style="font-size:12px;color:var(--muted);" data-tk="quickLabel">Quick:</span>
+      <button class="chip" onclick="quickChat('What are dengue symptoms and treatment?')" data-tk="qcDengue">Dengue?</button>
+      <button class="chip" onclick="quickChat('Give me a diet plan for weight loss')" data-tk="qcDiet">Diet plan</button>
+      <button class="chip" onclick="quickChat('I have diabetes, what should I eat?')" data-tk="qcDiabetes">Diabetes diet</button>
+      <button class="chip" onclick="quickChat('Baby vaccination schedule')" data-tk="qcVaccines">Baby vaccines</button>
+      <button class="chip" onclick="quickChat('How to control high blood pressure?')" data-tk="qcBP">BP control</button>
+      <button class="chip" onclick="quickChat('Exercise plan for weight gain')" data-tk="qcExercise">Exercise plan</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== TRIAGE ===================== -->
+<section id="triage" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="triageTag">AI Triage Engine</div>
+    <h2 class="section-title" data-tk="triageTitle">Symptom Assessment</h2>
+    <p class="section-sub" data-tk="triageSub">AI-powered risk analysis to guide your next steps</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:1100px;margin:0 auto;" class="slide-in">
+    <div class="panel">
+      <h3 data-tk="triageFormTitle">Enter Patient Details</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group"><label class="form-label" data-tk="triageAge">Age</label><input class="form-input" id="t-age" type="number" placeholder="Years"></div>
+        <div class="form-group"><label class="form-label" data-tk="triageGender">Gender</label>
+          <select class="form-select" id="t-gender">
+            <option data-tk="genderMale">Male</option>
+            <option data-tk="genderFemale">Female</option>
+            <option data-tk="genderOther">Other</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group"><label class="form-label" data-tk="triageDesc">Description</label><textarea class="form-textarea" id="t-desc" data-tk-ph="triageDescPh" placeholder="Describe your condition..."></textarea></div>
+      <div class="form-group">
+        <label class="form-label" data-tk="triageSelectSymp">Select Symptoms</label>
+        <div class="chips" id="symptomChips">
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympFever">Fever</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympHeadache">Headache</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympCough">Cough</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympChestPain">Chest Pain</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympBreath">Breathlessness</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympNausea">Nausea</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympVomiting">Vomiting</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympDiarrhea">Diarrhea</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympFatigue">Fatigue</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympDizziness">Dizziness</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympJointPain">Joint Pain</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympRash">Rash</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympUnconscious">Unconsciousness</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympAbdominal">Abdominal Pain</span>
+          <span class="chip" onclick="toggleChip(this)" data-tk="sympSwelling">Swelling</span>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="runTriage()" style="width:100%;" data-tk="triageBtn">🔍 Analyze Symptoms</button>
+    </div>
+    <div class="panel" id="triageResult">
+      <h3 data-tk="triageResultTitle">AI Assessment</h3>
+      <div id="resultEmpty" style="text-align:center;color:var(--muted);padding:60px 0;">
+        <div style="font-size:52px;margin-bottom:14px;opacity:0.4;">🩺</div>
+        <p data-tk="triageResultEmpty">Enter symptoms to see AI assessment</p>
+      </div>
+      <div id="resultContent" style="display:none;">
+        <div id="urgencyBadge" style="margin-bottom:16px;"></div>
+        <div style="margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px;">
+            <span data-tk="riskScore">Risk Score</span><span id="riskScore" style="font-weight:700;"></span>
+          </div>
+          <div class="progress-bar-bg"><div class="progress-bar" id="riskBar"></div></div>
+        </div>
+        <div id="resultFindings" style="font-size:13px;line-height:1.8;color:var(--muted);"></div>
+        <div style="margin-top:18px;display:flex;gap:10px;flex-wrap:wrap;">
+          <button class="btn-primary" onclick="goto('appt')" style="font-size:12px;padding:9px 18px;" data-tk="triageBookBtn">Book Appointment</button>
+          <button class="btn-outline" onclick="goto('map')" style="font-size:12px;padding:9px 18px;" data-tk="triageFindBtn">Find Hospital</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== APPOINTMENTS ===================== -->
+<section id="appt" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="apptTag">Online Booking</div>
+    <h2 class="section-title" data-tk="apptTitle">Book an Appointment</h2>
+    <p class="section-sub" data-tk="apptSub">Choose your specialty, upload reports, and book instantly</p>
+  </div>
+  <div class="slide-in" style="max-width:1000px;margin:0 auto;">
+    <div class="section-header" style="margin-bottom:20px;text-align:left;">
+      <label class="form-label" style="font-size:14px;" data-tk="apptSpecLabel">Select Specialty</label>
+    </div>
+    <div class="hospital-cards" id="specCards">
+      <div class="hosp-card selected" onclick="selectSpec(this,'General Medicine')"><div class="hosp-icon">🏥</div><div class="hosp-name" data-tk="specGeneral">General Medicine</div><div class="hosp-sub" data-tk="specGeneralSub">General physician &amp; diagnostics</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Skin Care')"><div class="hosp-icon">✨</div><div class="hosp-name" data-tk="specSkin">Dermatology</div><div class="hosp-sub" data-tk="specSkinSub">Skin, hair &amp; nail care</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'ENT')"><div class="hosp-icon">👂</div><div class="hosp-name">ENT</div><div class="hosp-sub" data-tk="specEntSub">Ear, nose &amp; throat</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Dental')"><div class="hosp-icon">🦷</div><div class="hosp-name" data-tk="specDental">Dental</div><div class="hosp-sub" data-tk="specDentalSub">Teeth &amp; oral health</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Cardiac')"><div class="hosp-icon">❤️</div><div class="hosp-name" data-tk="specCardiac">Cardiology</div><div class="hosp-sub" data-tk="specCardiacSub">Heart &amp; vascular health</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Orthopaedic')"><div class="hosp-icon">🦴</div><div class="hosp-name" data-tk="specOrtho">Orthopaedic</div><div class="hosp-sub" data-tk="specOrthoSub">Bones, joints &amp; spine</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Paediatrics')"><div class="hosp-icon">👶</div><div class="hosp-name" data-tk="specPaed">Paediatrics</div><div class="hosp-sub" data-tk="specPaedSub">Children's health</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Gynaecology')"><div class="hosp-icon">🌸</div><div class="hosp-name" data-tk="specGyne">Gynaecology</div><div class="hosp-sub" data-tk="specGyneSub">Women's health &amp; maternity</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Neurology')"><div class="hosp-icon">🧠</div><div class="hosp-name" data-tk="specNeuro">Neurology</div><div class="hosp-sub" data-tk="specNeuroSub">Brain &amp; nervous system</div></div>
+      <div class="hosp-card" onclick="selectSpec(this,'Ophthalmology')"><div class="hosp-icon">👁️</div><div class="hosp-name" data-tk="specEye">Ophthalmology</div><div class="hosp-sub" data-tk="specEyeSub">Eyes &amp; vision care</div></div>
+    </div>
+
+    <div class="panel" style="margin-top:24px;">
+      <h3 data-tk="apptFormTitle">Patient &amp; Booking Details</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+        <div class="form-group"><label class="form-label" data-tk="apptName">Full Name</label><input class="form-input" id="a-name" data-tk-ph="apptNamePh" placeholder="Your name"></div>
+        <div class="form-group"><label class="form-label" data-tk="apptPhone">Phone Number</label><input class="form-input" id="a-phone" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group"><label class="form-label" data-tk="apptDate">Preferred Date</label><input class="form-input" id="a-date" type="date"></div>
+        <div class="form-group"><label class="form-label" data-tk="apptSlot">Time Slot</label>
+          <select class="form-select" id="a-slot">
+            <option data-tk="slotMorning">Morning (9AM–12PM)</option>
+            <option data-tk="slotAfternoon">Afternoon (12PM–4PM)</option>
+            <option data-tk="slotEvening">Evening (4PM–7PM)</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label" data-tk="apptReports">Upload Medical Reports (sends directly to doctor)</label>
+        <input type="file" id="a-reports" accept=".pdf,.jpg,.png" multiple class="form-input">
+        <div style="font-size:11px;color:var(--success);margin-top:5px;" data-tk="apptReportsNote">✓ Reports are securely sent to your assigned doctor — no need to carry physical copies!</div>
+      </div>
+      <div class="form-group"><label class="form-label" data-tk="apptNotes">Notes for Doctor</label><textarea class="form-textarea" id="a-notes" data-tk-ph="apptNotesPh" placeholder="Any specific concerns or history..."></textarea></div>
+      <button class="btn-primary" onclick="bookAppt()" style="width:100%;" data-tk="apptConfirmBtn">📅 Confirm Appointment</button>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BMI CALCULATOR ===================== -->
+<section id="bmi" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="bmiTag">Body Metrics</div>
+    <h2 class="section-title" data-tk="bmiTitle">BMI Calculator</h2>
+    <p class="section-sub" data-tk="bmiSub">Get your Body Mass Index with personalized diet &amp; exercise plan</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:900px;margin:0 auto;" class="slide-in">
+    <div class="panel">
+      <h3 data-tk="bmiFormTitle">Your Details</h3>
+      <div class="form-group"><label class="form-label" data-tk="bmiName">Full Name</label><input class="form-input" id="bmi-name" data-tk-ph="bmiNamePh" placeholder="Your name"></div>
+      <div class="form-group"><label class="form-label" data-tk="bmiAge">Age</label><input class="form-input" id="bmi-age" type="number" placeholder="Years"></div>
+      <div class="form-group"><label class="form-label" data-tk="bmiHeight">Height (cm)</label><input class="form-input" id="bmi-height" type="number" placeholder="e.g. 165"></div>
+      <div class="form-group"><label class="form-label" data-tk="bmiWeight">Weight (kg)</label><input class="form-input" id="bmi-weight" type="number" placeholder="e.g. 65"></div>
+      <div class="form-group"><label class="form-label" data-tk="bmiGender">Gender</label>
+        <select class="form-select" id="bmi-gender">
+          <option data-tk="genderMale">Male</option>
+          <option data-tk="genderFemale">Female</option>
+        </select>
+      </div>
+      <div class="form-group"><label class="form-label" data-tk="bmiActivity">Activity Level</label>
+        <select class="form-select" id="bmi-activity">
+          <option data-tk="actSedentary">Sedentary (desk job)</option>
+          <option data-tk="actLight">Light (1-3 days/week exercise)</option>
+          <option data-tk="actModerate">Moderate (3-5 days/week)</option>
+          <option data-tk="actActive">Active (6-7 days/week)</option>
+        </select>
+      </div>
+      <button class="btn-primary" onclick="calcBMI()" style="width:100%;" data-tk="bmiCalcBtn">⚖️ Calculate BMI</button>
+    </div>
+    <div class="panel" id="bmiResult">
+      <h3 data-tk="bmiResultTitle">Your Results</h3>
+      <div id="bmiEmpty" style="text-align:center;color:var(--muted);padding:50px 0;">
+        <div style="font-size:52px;margin-bottom:14px;opacity:0.4;">⚖️</div>
+        <p data-tk="bmiResultEmpty">Fill your details to see BMI results</p>
+      </div>
+      <div id="bmiContent" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== MEDICINE / PRESCRIPTION ===================== -->
+<section id="medicine" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="medTag">Digital Prescription</div>
+    <h2 class="section-title" data-tk="medTitle">Download Prescription</h2>
+    <p class="section-sub" data-tk="medSub">Access your prescriptions and upload health reports online</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:900px;margin:0 auto;" class="slide-in">
+    <div class="panel">
+      <h3 data-tk="medGetPrescTitle">📄 Get Prescription</h3>
+      <div class="form-group"><label class="form-label" data-tk="medPatientName">Patient Name</label><input class="form-input" id="presc-name" data-tk-ph="medPatientNamePh" placeholder="Your full name"></div>
+      <div class="form-group"><label class="form-label" data-tk="medPhone">Phone Number</label><input class="form-input" id="presc-phone" placeholder="+91 XXXXX XXXXX"></div>
+      <div class="form-group"><label class="form-label" data-tk="medVisitDate">Date of Visit</label><input class="form-input" id="presc-date" type="date"></div>
+      <button class="btn-primary" onclick="downloadPrescription()" style="width:100%;" data-tk="medDownloadBtn">📥 Download Prescription</button>
+      <div style="margin-top:14px;">
+        <div class="section-tag" style="margin-bottom:12px;" data-tk="medUploadTitle">Upload Patient Reports</div>
+        <input type="file" accept=".pdf,.jpg,.png" multiple class="form-input" onchange="uploadReports(this)">
+        <div style="font-size:11px;color:var(--muted);margin-top:5px;" data-tk="medUploadNote">Reports will be sent directly to your appointed doctor's dashboard.</div>
+      </div>
+    </div>
+    <div class="panel">
+      <h3 data-tk="medRecentTitle">📋 Recent Prescriptions</h3>
+      <div id="prescList">
+        <div class="reminder-item">
+          <div class="reminder-icon">📄</div>
+          <div class="reminder-info">
+            <div class="reminder-name">Dr. Sharma — General Checkup</div>
+            <div class="reminder-time">15 Feb 2026 · 3 medicines prescribed</div>
+          </div>
+          <button class="btn-primary" style="font-size:11px;padding:7px 14px;" data-tk="downloadBtn">Download</button>
+        </div>
+        <div class="reminder-item">
+          <div class="reminder-icon">📄</div>
+          <div class="reminder-info">
+            <div class="reminder-name">Dr. Priya — Cardiology</div>
+            <div class="reminder-time">10 Feb 2026 · 2 medicines prescribed</div>
+          </div>
+          <button class="btn-primary" style="font-size:11px;padding:7px 14px;" data-tk="downloadBtn">Download</button>
+        </div>
+        <div class="reminder-item">
+          <div class="reminder-icon">🩺</div>
+          <div class="reminder-info">
+            <div class="reminder-name">Lab Reports — Blood Panel</div>
+            <div class="reminder-time">8 Feb 2026 · Hemoglobin, Sugar, Thyroid</div>
+          </div>
+          <button class="btn-primary" style="font-size:11px;padding:7px 14px;" data-tk="viewBtn">View</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== FIND HOSPITAL (MAP) ===================== -->
+<section id="map" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="mapTag">Quantum Routing</div>
+    <h2 class="section-title" data-tk="mapTitle">Find Nearest Hospital</h2>
+    <p class="section-sub" data-tk="mapSub">AI + quantum algorithm finds the shortest path to specialized care</p>
+  </div>
+  <div class="slide-in" style="max-width:1000px;margin:0 auto;">
+    <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap;">
+      <input class="form-input" id="map-from" data-tk-ph="mapFromPh" placeholder="Your current location or area..." style="flex:1;min-width:220px;">
+      <select class="form-select" id="map-spec" style="width:200px;">
+        <option data-tk="mapAll">All Hospitals</option>
+        <option data-tk="mapGeneral">General</option>
+        <option data-tk="mapCardiac">Cardiac</option>
+        <option data-tk="mapDental">Dental</option>
+        <option>ENT</option>
+        <option data-tk="mapOrtho">Orthopaedic</option>
+        <option data-tk="mapMaternity">Maternity</option>
+        <option data-tk="mapPaed">Paediatrics</option>
+      </select>
+      <button class="btn-primary" onclick="findHospitals()" data-tk="mapFindBtn">🗺️ Find Now</button>
+    </div>
+    <div class="map-container" id="mapContainer">
+      <div style="position:absolute;inset:0;background:linear-gradient(135deg,#040d1a 0%,#071428 50%,#040d1a 100%);"></div>
+      <svg style="position:absolute;inset:0;width:100%;height:100%;opacity:0.15;">
+        <defs><pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#00e5b0" stroke-width="0.5"/></pattern></defs>
+        <rect width="100%" height="100%" fill="url(#grid)"/>
+      </svg>
+      <div id="mapDots" style="position:absolute;inset:0;"></div>
+      <div style="position:absolute;bottom:16px;left:50%;transform:translateX(-50%);font-size:12px;color:var(--muted);" data-tk="mapHint">Enter your location and click Find Now to see nearby hospitals</div>
+    </div>
+    <div id="hospitalList" style="margin-top:18px;"></div>
+  </div>
+</section>
+
+<!-- ===================== MEDICINE DELIVERY ===================== -->
+<section id="delivery" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="delTag">Express Delivery</div>
+    <h2 class="section-title" data-tk="delTitle">Medicine Delivery in 10 Minutes</h2>
+    <p class="section-sub" data-tk="delSub">Order from nearest pharmacies — delivered to your doorstep</p>
+  </div>
+  <div style="max-width:900px;margin:0 auto;" class="slide-in">
+    <div class="panel">
+      <h3 data-tk="delFormTitle">🛒 Order Medicines</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group"><label class="form-label" data-tk="delName">Your Name</label><input class="form-input" id="del-name" data-tk-ph="delNamePh" placeholder="Full name"></div>
+        <div class="form-group"><label class="form-label" data-tk="delPhone">Phone</label><input class="form-input" id="del-phone" placeholder="+91 XXXXX XXXXX"></div>
+        <div class="form-group" style="grid-column:span 2;"><label class="form-label" data-tk="delAddr">Delivery Address</label><input class="form-input" id="del-addr" data-tk-ph="delAddrPh" placeholder="Full address with landmark"></div>
+        <div class="form-group" style="grid-column:span 2;"><label class="form-label" data-tk="delMeds">Medicines (list or upload prescription)</label><textarea class="form-textarea" id="del-meds" data-tk-ph="delMedsPh" placeholder="e.g. Paracetamol 500mg x2..."></textarea></div>
+        <div class="form-group" style="grid-column:span 2;">
+          <label class="form-label" data-tk="delPrescLabel">Upload Prescription (optional)</label>
+          <input type="file" accept=".pdf,.jpg,.png" class="form-input">
+        </div>
+      </div>
+      <button class="btn-primary" onclick="orderMedicine()" style="width:100%;" data-tk="delOrderBtn">🚚 Place Order — 10 Min Delivery</button>
+    </div>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:20px;font-weight:700;margin:24px 0 14px;" data-tk="delNearbyTitle">Nearby Pharmacies</h3>
+    <div class="cards-grid">
+      <div class="check-card"><div class="check-icon">💊</div><div style="font-family:'Rajdhani',sans-serif;font-weight:700;">MedPlus Pharmacy</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">0.4 km · Open 24/7</div><div style="font-size:11px;color:var(--success);margin-top:4px;" data-tk="available">● Available</div></div>
+      <div class="check-card"><div class="check-icon">🏪</div><div style="font-family:'Rajdhani',sans-serif;font-weight:700;">Apollo Pharmacy</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">0.7 km · 8AM–10PM</div><div style="font-size:11px;color:var(--success);margin-top:4px;" data-tk="available">● Available</div></div>
+      <div class="check-card"><div class="check-icon">🧪</div><div style="font-family:'Rajdhani',sans-serif;font-weight:700;">NetMeds Express</div><div style="font-size:12px;color:var(--muted);margin-top:4px;">1.1 km · Open 24/7</div><div style="font-size:11px;color:var(--warn);margin-top:4px;" data-tk="busy">⚡ Busy</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== REMINDERS ===================== -->
+<section id="reminder" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="remTag">Smart Notifications</div>
+    <h2 class="section-title" data-tk="remTitle">Medication &amp; Appointment Reminders</h2>
+    <p class="section-sub" data-tk="remSub">Never miss a medicine or check-up. Especially helpful for pregnant women.</p>
+  </div>
+  <div style="max-width:800px;margin:0 auto;" class="slide-in">
+    <div class="panel" style="margin-bottom:24px;">
+      <h3 data-tk="remAddTitle">➕ Add New Reminder</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group"><label class="form-label" data-tk="remMedName">Medicine / Appointment Name</label><input class="form-input" id="r-name" data-tk-ph="remMedNamePh" placeholder="e.g. Metformin 500mg"></div>
+        <div class="form-group"><label class="form-label" data-tk="remType">Type</label>
+          <select class="form-select" id="r-type">
+            <option data-tk="remTypeMed">💊 Medicine</option>
+            <option data-tk="remTypeAppt">🩺 Doctor Appointment</option>
+            <option data-tk="remTypePrenatal">🤰 Prenatal Check-up</option>
+            <option data-tk="remTypeVaccine">💉 Vaccination</option>
+          </select>
+        </div>
+        <div class="form-group"><label class="form-label" data-tk="remTime">Reminder Time</label><input class="form-input" id="r-time" type="time"></div>
+        <div class="form-group"><label class="form-label" data-tk="remFreq">Frequency</label>
+          <select class="form-select" id="r-freq">
+            <option data-tk="freqDaily">Daily</option>
+            <option data-tk="freqTwiceDaily">Twice Daily</option>
+            <option data-tk="freqWeekly">Weekly</option>
+            <option data-tk="freqOnce">One Time</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn-primary" onclick="addReminder()" data-tk="remSetBtn">⏰ Set Reminder</button>
+    </div>
+    <h3 style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;margin-bottom:14px;" data-tk="remActiveTitle">Active Reminders</h3>
+    <div id="reminderList">
+      <div class="reminder-item">
+        <div class="reminder-icon">💊</div>
+        <div class="reminder-info"><div class="reminder-name">Metformin 500mg</div><div class="reminder-time">Daily · 8:00 AM &amp; 8:00 PM</div></div>
+        <span class="r-badge" style="background:rgba(0,229,176,0.1);color:var(--accent);border:1px solid rgba(0,229,176,0.2);" data-tk="statusActive">Active</span>
+      </div>
+      <div class="reminder-item">
+        <div class="reminder-icon">🤰</div>
+        <div class="reminder-info"><div class="reminder-name">Prenatal Check-up — Dr. Kavitha</div><div class="reminder-time">2 Mar 2026 · Reminder in 5 days</div></div>
+        <span class="r-badge" style="background:rgba(255,107,53,0.1);color:var(--accent3);border:1px solid rgba(255,107,53,0.2);" data-tk="statusUpcoming">Upcoming</span>
+      </div>
+      <div class="reminder-item">
+        <div class="reminder-icon">💉</div>
+        <div class="reminder-info"><div class="reminder-name">Baby Vaccination — BCG</div><div class="reminder-time">28 Feb 2026 · Reminder in 3 days</div></div>
+        <span class="r-badge" style="background:rgba(255,170,0,0.1);color:var(--warn);border:1px solid rgba(255,170,0,0.2);">3 days</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== COOKING / HEALTHY RECIPES ===================== -->
+<section id="cooking" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="cookTag">Healthy Living</div>
+    <h2 class="section-title" data-tk="cookTitle">Healthy Recipes for Your Body</h2>
+    <p class="section-sub" data-tk="cookSub">Personalized recipes to gain weight, lose weight, control diabetes, and boost immunity</p>
+  </div>
+  <div class="slide-in">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;justify-content:center;">
+      <button class="chip sel" onclick="filterRecipes('all',this)" data-tk="recipeAll">All</button>
+      <button class="chip" onclick="filterRecipes('weightloss',this)" data-tk="recipeWeightloss">Weight Loss</button>
+      <button class="chip" onclick="filterRecipes('weightgain',this)" data-tk="recipeWeightgain">Weight Gain</button>
+      <button class="chip" onclick="filterRecipes('diabetes',this)" data-tk="recipeDiabetes">Diabetes</button>
+      <button class="chip" onclick="filterRecipes('heart',this)" data-tk="recipeHeart">Heart Health</button>
+      <button class="chip" onclick="filterRecipes('immunity',this)" data-tk="recipeImmunity">Immunity Boost</button>
+      <button class="chip" onclick="filterRecipes('baby',this)" data-tk="recipeBaby">Baby Food</button>
+    </div>
+    <div class="cards-grid" id="recipeGrid"></div>
+  </div>
+</section>
+
+<!-- ===================== DOCTOR SESSIONS ===================== -->
+<section id="sessions" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="sesTag">Live &amp; Recorded</div>
+    <h2 class="section-title" data-tk="sesTitle">Doctor Online Sessions</h2>
+    <p class="section-sub" data-tk="sesSub">Attend live sessions or watch recorded consultations. Register to participate.</p>
+  </div>
+  <div style="max-width:900px;margin:0 auto;" class="slide-in" id="sessionsList"></div>
+</section>
+
+<!-- ===================== BASIC CHECKUPS ===================== -->
+<section id="checkup" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="checkTag">Digital Health Monitor</div>
+    <h2 class="section-title" data-tk="checkTitle">Basic Health Checkups</h2>
+    <p class="section-sub" data-tk="checkSub">AI-powered health monitoring using algorithms for accurate results</p>
+  </div>
+  <div class="cards-grid slide-in" id="checkupGrid"></div>
+  <div class="panel slide-in" style="margin-top:28px;max-width:700px;margin-left:auto;margin-right:auto;">
+    <h3 data-tk="checkQuickTitle">🩺 Quick Health Check</h3>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+      <div class="form-group"><label class="form-label" data-tk="checkSys">Systolic BP (mmHg)</label><input class="form-input" id="c-sys" type="number" placeholder="e.g. 120"></div>
+      <div class="form-group"><label class="form-label" data-tk="checkDia">Diastolic BP (mmHg)</label><input class="form-input" id="c-dia" type="number" placeholder="e.g. 80"></div>
+      <div class="form-group"><label class="form-label" data-tk="checkHR">Heart Rate (bpm)</label><input class="form-input" id="c-hr" type="number" placeholder="e.g. 72"></div>
+      <div class="form-group"><label class="form-label" data-tk="checkBS">Blood Sugar (mg/dL)</label><input class="form-input" id="c-bs" type="number" placeholder="e.g. 100"></div>
+    </div>
+    <button class="btn-primary" onclick="analyzeCheckup()" style="width:100%;" data-tk="checkAnalyzeBtn">🔬 Analyze</button>
+    <div id="checkupResult" style="margin-top:16px;"></div>
+  </div>
+</section>
+
+<!-- ===================== RETINAL HEALTH ===================== -->
+<section id="retinal" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="eyeTag">Eye Care AI</div>
+    <h2 class="section-title" data-tk="eyeTitle">Retinal &amp; Vision Health</h2>
+    <p class="section-sub" data-tk="eyeSub">Enter your sight values for personalized screen-time, food, and care recommendations</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:900px;margin:0 auto;" class="slide-in">
+    <div class="panel">
+      <h3 data-tk="eyeFormTitle">👁️ Enter Vision Details</h3>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="form-group"><label class="form-label" data-tk="eyeRS">Right Eye (Sphere)</label><input class="form-input" id="re-rs" placeholder="e.g. -2.50"></div>
+        <div class="form-group"><label class="form-label" data-tk="eyeLS">Left Eye (Sphere)</label><input class="form-input" id="re-ls" placeholder="e.g. -1.75"></div>
+        <div class="form-group"><label class="form-label" data-tk="eyeRC">Right Cylinder</label><input class="form-input" id="re-rc" placeholder="e.g. -0.75"></div>
+        <div class="form-group"><label class="form-label" data-tk="eyeLC">Left Cylinder</label><input class="form-input" id="re-lc" placeholder="e.g. -0.50"></div>
+        <div class="form-group"><label class="form-label" data-tk="eyeAge">Age</label><input class="form-input" id="re-age" type="number" placeholder="Years"></div>
+        <div class="form-group"><label class="form-label" data-tk="eyeScreen">Daily Screen Time (hrs)</label><input class="form-input" id="re-screen" type="number" placeholder="e.g. 8"></div>
+      </div>
+      <button class="btn-primary" onclick="analyzeEye()" style="width:100%;" data-tk="eyeBtn">👁️ Get Recommendations</button>
+    </div>
+    <div class="panel" id="eyeResult">
+      <h3 data-tk="eyeResultTitle">Eye Care Plan</h3>
+      <div id="eyeEmpty" style="text-align:center;color:var(--muted);padding:50px 0;">
+        <div style="font-size:52px;margin-bottom:14px;opacity:0.4;">👁️</div>
+        <p data-tk="eyeResultEmpty">Enter your vision details to get personalized care plan</p>
+      </div>
+      <div id="eyeContent" style="display:none;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== BABY CARE ===================== -->
+<section id="baby" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="babyTag">Infant Care</div>
+    <h2 class="section-title" data-tk="babyTitle">Baby Care Guide</h2>
+    <p class="section-sub" data-tk="babySub">Complete guide for feeding, milestones, vaccines, symptoms, and care</p>
+  </div>
+  <div class="slide-in" style="max-width:1100px;margin:0 auto;">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px;">
+      <button class="chip sel" onclick="showBabySection('feeding',this)" data-tk="babyFeeding">🍼 Feeding</button>
+      <button class="chip" onclick="showBabySection('milestones',this)" data-tk="babyMilestones">📈 Milestones</button>
+      <button class="chip" onclick="showBabySection('vaccines',this)" data-tk="babyVaccines">💉 Vaccines</button>
+      <button class="chip" onclick="showBabySection('symptoms',this)" data-tk="babySymptoms">🤒 Symptoms</button>
+      <button class="chip" onclick="showBabySection('tips',this)" data-tk="babyTips">💡 Care Tips</button>
+    </div>
+    <div id="babyContent" class="cards-grid"></div>
+  </div>
+</section>
+
+<!-- ===================== HEALTH TIPS ===================== -->
+<section id="tips" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="tipsTag">Daily Wellness</div>
+    <h2 class="section-title" data-tk="tipsTitle">Essential Health Tips</h2>
+    <p class="section-sub" data-tk="tipsSub">Proven daily habits and tips every person should know and follow</p>
+  </div>
+  <div class="tips-grid slide-in" id="tipsGrid"></div>
+</section>
+
+<!-- ===================== QR SCANNER ===================== -->
+<section id="qr" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="qrTag">AI Services</div>
+    <h2 class="section-title" data-tk="qrTitle">QR Scanner &amp; Digital ID</h2>
+    <p class="section-sub" data-tk="qrSub">Scan patient QR codes or generate your health identity card</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:28px;max-width:800px;margin:0 auto;" class="slide-in">
+    <div class="qr-box">
+      <h3 style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;" data-tk="qrScanTitle">Scan QR Code</h3>
+      <div class="qr-code">📷</div>
+      <p style="font-size:12px;color:var(--muted);margin-bottom:16px;" data-tk="qrScanNote">Use camera or upload QR image</p>
+      <input type="file" accept="image/*" class="form-input" style="margin-bottom:12px;">
+      <button class="btn-primary" style="width:100%;" onclick="showToast('📷 Camera scanner opening...')" data-tk="qrOpenCamera">📷 Open Camera</button>
+    </div>
+    <div class="qr-box">
+      <h3 style="font-family:'Rajdhani',sans-serif;font-size:18px;font-weight:700;" data-tk="qrGenTitle">Generate Health Card</h3>
+      <div class="qr-input">
+        <input class="form-input" id="qr-name" data-tk-ph="qrNamePh" placeholder="Your name">
+        <input class="form-input" id="qr-id" data-tk-ph="qrIdPh" placeholder="Patient ID / Phone">
+        <select class="form-select" id="qr-blood"><option data-tk="qrBloodGroup">Blood Group</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>O+</option><option>O-</option><option>AB+</option><option>AB-</option></select>
+        <button class="btn-primary" onclick="generateQR()" data-tk="qrGenBtn">🪪 Generate Health Card</button>
+      </div>
+      <div id="qrOutput" style="margin-top:16px;"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PRESCRIPTION ===================== -->
+<section id="prescription" class="page">
+  <div class="section-header slide-in">
+    <div class="section-tag" data-tk="prescTag">Digital Records</div>
+    <h2 class="section-title" data-tk="prescTitle">Download Prescription</h2>
+    <p class="section-sub" data-tk="prescSub">Access your prescriptions by entering your details</p>
+  </div>
+  <div class="panel slide-in" style="max-width:500px;margin:0 auto;">
+    <h3 data-tk="prescAccessTitle">Access Your Prescription</h3>
+    <div class="form-group"><label class="form-label" data-tk="prescPatientName">Patient Name</label><input class="form-input" id="pr2-name" data-tk-ph="prescPatientNamePh" placeholder="Full name"></div>
+    <div class="form-group"><label class="form-label" data-tk="prescRegPhone">Registered Phone</label><input class="form-input" id="pr2-phone" placeholder="+91 XXXXX XXXXX"></div>
+    <button class="btn-primary" onclick="fetchPrescription()" style="width:100%;" data-tk="prescFindBtn">🔍 Find My Prescriptions</button>
+    <div id="pr2Result" style="margin-top:16px;"></div>
+  </div>
+</section>
+
+</div><!-- end app -->
+
+<!-- FOOTER BAR -->
+<div class="footer-bar">
+  <div><a href="mailto:info@swasthya.ai" class="footer-contact">📧 info@swasthya.ai</a></div>
+  <div><span class="footer-team">WEBQUAD</span></div>
+  <div><span class="footer-contact">📞 +91-9999999999</span></div>
+</div>
+
+<script>
+// ===================== MEDICAL BG ICONS =====================
+const medIcons=['💊','🩺','🔬','🧬','⚕','🩻','💉','🧪','❤️','🦠','🩹','🌡️','⚖️','🧠','🦷','👁️','🩸','🫀','🫁','🔭'];
+const medBg=document.getElementById('medBg');
+for(let i=0;i<40;i++){
+  const el=document.createElement('div');
+  el.className='med-icon';
+  el.textContent=medIcons[Math.floor(Math.random()*medIcons.length)];
+  el.style.cssText=`left:${Math.random()*100}%;--dur:${15+Math.random()*20}s;--delay:${-Math.random()*20}s;font-size:${18+Math.random()*18}px;`;
+  medBg.appendChild(el);
+}
+
+// ===================== THEME =====================
+let isDark=true;
+function toggleTheme(){
+  isDark=!isDark;
+  document.documentElement.setAttribute('data-theme',isDark?'dark':'light');
+  document.getElementById('themeBtn').textContent=isDark?'🌙':'☀️';
+  showToast(isDark?'🌙 Dark mode on':'☀️ Light mode on');
+}
+
+// ===================== 3-DOT MENU =====================
+function toggleMenu(){document.getElementById('menuDrop').classList.toggle('open');}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.menu-wrap'))document.getElementById('menuDrop').classList.remove('open');
+});
+
+// ===================== NAVIGATION =====================
+function goto(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  const pg=document.getElementById(id);
+  if(pg){pg.classList.add('active');}
+  document.querySelectorAll('.nav-btn').forEach(b=>{
+    if(b.getAttribute('data-nav')===id)b.classList.add('active');
+  });
+  window.scrollTo(0,0);
+  const inits={home:initHome,chat:initChat,cooking:initRecipes,sessions:initSessions,checkup:initCheckup,tips:initTips,baby:()=>showBabySection('feeding',null)};
+  if(inits[id])inits[id]();
+}
+
+// ===================== COUNTER =====================
+function animateCounter(el){
+  const t=parseInt(el.getAttribute('data-target'));
+  let s=0;const dur=2000,st=performance.now();
+  function u(now){
+    const prog=Math.min((now-st)/dur,1),eased=1-Math.pow(1-prog,3);
+    el.textContent=Math.round(eased*t).toLocaleString()+(el.getAttribute('data-suffix')||'');
+    if(prog<1)requestAnimationFrame(u);
+  }
+  requestAnimationFrame(u);
+}
+function initHome(){document.querySelectorAll('#home [data-target]').forEach(el=>animateCounter(el));}
+
+// ===================== FULL TRANSLATIONS =====================
+const T = {
+  en: {
+    // Logo / Title
+    logoSwaasthya: 'SWAASTHYA',
+    logoFor: ' for ',
+    logoEverything: 'Everything',
+    heroSwaasthya: 'SWAASTHYA',
+    heroFor: ' for ',
+    heroEverything: 'Everything',
+    // Nav
+    navHome:'Home', navChat:'AI Chat', navTriage:'Triage', navAppt:'Appointments',
+    navBmi:'BMI', navMedicine:'Medicine', navMap:'Find Hospital', navCooking:'Healthy Food',
+    navSessions:'Dr. Sessions', navCheckup:'Checkups', navBaby:'Baby Care', navTips:'Health Tips',
+    // Menu
+    menuReminder:'Medication Reminders', menuDelivery:'Medicine Delivery', menuRetinal:'Retinal Health',
+    menuPrescription:'Prescription Download', menuQr:'QR Scanner',
+    menuContact:'Contact Us', menuAbout:'About',
+    // Hero
+    heroTag:'AI-Powered Healthcare Platform for All',
+    heroTitleLine1:'Your Health,',
+    heroSub:'From AI-powered triage to home medicine delivery, from doctor consultations to baby care — SWAASTHYA for Everything is your complete health ecosystem, available 24/7 in your language.',
+    btnTalkAI:'🤖 Talk to AI Doctor →',
+    btnBookAppt:'📅 Book Appointment',
+    btnCheckSymptoms:'🔍 Check Symptoms',
+    statPatients:'Patients Served', statAccuracy:'% AI Accuracy', statLanguages:'Languages',
+    statHospitals:'Partner Hospitals', statDelivery:'Min Delivery',
+    // Floating cards
+    fc1:'Patient Triaged ✓', fc2:'Medication reminder sent',
+    fc3:'Nearest hospital: 1.2 km', fc4:'Heart rate: <b style="color:var(--accent)">72 bpm</b>',
+    // Feature section
+    featureTag:'Complete Healthcare Ecosystem',
+    featureTitle:'Everything You Need, One Platform',
+    featureSub:'From diagnosis to delivery — AI-powered care at your fingertips',
+    fc_chatTitle:'AI Health Chatbot', fc_chatDesc:'24/7 intelligent health assistant powered by medical datasets. Get prescription, diet, and exercise plans instantly.',
+    fc_apptTitle:'Online Appointments', fc_apptDesc:'Book appointments at nearby specialty hospitals — skin care, ENT, dental, cardiac, and more.',
+    fc_bmiTitle:'BMI Calculator', fc_bmiDesc:'Calculate your Body Mass Index with personalized diet and exercise recommendations.',
+    fc_mapTitle:'Hospital Finder', fc_mapDesc:'Find nearest hospitals using quantum-optimized routing.',
+    fc_delTitle:'10-Min Medicine Delivery', fc_delDesc:'Order medicines from nearby pharmacies. Lightning-fast delivery to your doorstep.',
+    fc_remTitle:'Smart Reminders', fc_remDesc:'Never miss medication. Get reminders for medicines, appointments, and prenatal check-ups.',
+    fc_cookTitle:'Healthy Recipes', fc_cookDesc:'Personalized recipes for weight gain, weight loss, diabetes, heart health, and more.',
+    fc_sesTitle:'Doctor Sessions', fc_sesDesc:'Attend live or recorded sessions by specialist doctors.',
+    fc_checkTitle:'Basic Health Checkups', fc_checkDesc:'Monitor blood pressure, heart rate, hemoglobin, diabetes, step count using AI algorithms.',
+    fc_eyeTitle:'Retinal Health', fc_eyeDesc:'Enter your sight values and get personalized screen-time limits and eye care tips.',
+    fc_babyTitle:'Baby Care', fc_babyDesc:'Complete guide for infant feeding, milestones, vaccination schedules, and care tips.',
+    fc_tipsTitle:'Health Tips', fc_tipsDesc:'Daily evidence-based health tips every person should know and follow.',
+    // Chat
+    chatTag:'AI Powered', chatTitle:'SWAASTHYA Health Assistant',
+    chatSub:'Upload reports, ask symptoms, get personalized health guidance — in your language',
+    chatDisclaimer:'This AI provides general health education only. For emergencies, contact 108. Always consult a licensed physician for medical advice.',
+    uploadLabel:'📎 Upload Report:',
+    chatPlaceholder:'Ask me about your health, symptoms, diet, medicines...',
+    micListening:'🎤 Listening... speak now',
+    quickLabel:'Quick:',
+    qcDengue:'Dengue?', qcDiet:'Diet plan', qcDiabetes:'Diabetes diet',
+    qcVaccines:'Baby vaccines', qcBP:'BP control', qcExercise:'Exercise plan',
+    // Triage
+    triageTag:'AI Triage Engine', triageTitle:'Symptom Assessment',
+    triageSub:'AI-powered risk analysis to guide your next steps',
+    triageFormTitle:'Enter Patient Details',
+    triageAge:'Age', triageGender:'Gender',
+    genderMale:'Male', genderFemale:'Female', genderOther:'Other',
+    triageDesc:'Description', triageDescPh:'Describe your condition...',
+    triageSelectSymp:'Select Symptoms',
+    sympFever:'Fever', sympHeadache:'Headache', sympCough:'Cough', sympChestPain:'Chest Pain',
+    sympBreath:'Breathlessness', sympNausea:'Nausea', sympVomiting:'Vomiting', sympDiarrhea:'Diarrhea',
+    sympFatigue:'Fatigue', sympDizziness:'Dizziness', sympJointPain:'Joint Pain', sympRash:'Rash',
+    sympUnconscious:'Unconsciousness', sympAbdominal:'Abdominal Pain', sympSwelling:'Swelling',
+    triageBtn:'🔍 Analyze Symptoms',
+    triageResultTitle:'AI Assessment', triageResultEmpty:'Enter symptoms to see AI assessment',
+    riskScore:'Risk Score',
+    triageBookBtn:'Book Appointment', triageFindBtn:'Find Hospital',
+    // Appointments
+    apptTag:'Online Booking', apptTitle:'Book an Appointment',
+    apptSub:'Choose your specialty, upload reports, and book instantly',
+    apptSpecLabel:'Select Specialty',
+    specGeneral:'General Medicine', specGeneralSub:'General physician & diagnostics',
+    specSkin:'Dermatology', specSkinSub:'Skin, hair & nail care',
+    specEntSub:'Ear, nose & throat',
+    specDental:'Dental', specDentalSub:'Teeth & oral health',
+    specCardiac:'Cardiology', specCardiacSub:'Heart & vascular health',
+    specOrtho:'Orthopaedic', specOrthoSub:'Bones, joints & spine',
+    specPaed:'Paediatrics', specPaedSub:"Children's health",
+    specGyne:'Gynaecology', specGyneSub:"Women's health & maternity",
+    specNeuro:'Neurology', specNeuroSub:'Brain & nervous system',
+    specEye:'Ophthalmology', specEyeSub:'Eyes & vision care',
+    apptFormTitle:'Patient & Booking Details',
+    apptName:'Full Name', apptNamePh:'Your name',
+    apptPhone:'Phone Number', apptDate:'Preferred Date', apptSlot:'Time Slot',
+    slotMorning:'Morning (9AM–12PM)', slotAfternoon:'Afternoon (12PM–4PM)', slotEvening:'Evening (4PM–7PM)',
+    apptReports:'Upload Medical Reports (sends directly to doctor)',
+    apptReportsNote:'✓ Reports are securely sent to your assigned doctor — no need to carry physical copies!',
+    apptNotes:'Notes for Doctor', apptNotesPh:'Any specific concerns or history...',
+    apptConfirmBtn:'📅 Confirm Appointment',
+    // BMI
+    bmiTag:'Body Metrics', bmiTitle:'BMI Calculator',
+    bmiSub:'Get your Body Mass Index with personalized diet & exercise plan',
+    bmiFormTitle:'Your Details',
+    bmiName:'Full Name', bmiNamePh:'Your name',
+    bmiAge:'Age', bmiHeight:'Height (cm)', bmiWeight:'Weight (kg)', bmiGender:'Gender',
+    bmiActivity:'Activity Level',
+    actSedentary:'Sedentary (desk job)', actLight:'Light (1-3 days/week exercise)',
+    actModerate:'Moderate (3-5 days/week)', actActive:'Active (6-7 days/week)',
+    bmiCalcBtn:'⚖️ Calculate BMI',
+    bmiResultTitle:'Your Results', bmiResultEmpty:'Fill your details to see BMI results',
+    // Medicine
+    medTag:'Digital Prescription', medTitle:'Download Prescription',
+    medSub:'Access your prescriptions and upload health reports online',
+    medGetPrescTitle:'📄 Get Prescription',
+    medPatientName:'Patient Name', medPatientNamePh:'Your full name',
+    medPhone:'Phone Number', medVisitDate:'Date of Visit',
+    medDownloadBtn:'📥 Download Prescription',
+    medUploadTitle:'Upload Patient Reports',
+    medUploadNote:"Reports will be sent directly to your appointed doctor's dashboard.",
+    medRecentTitle:'📋 Recent Prescriptions',
+    downloadBtn:'Download', viewBtn:'View',
+    // Map
+    mapTag:'Quantum Routing', mapTitle:'Find Nearest Hospital',
+    mapSub:'AI + quantum algorithm finds the shortest path to specialized care',
+    mapFromPh:'Your current location or area...',
+    mapAll:'All Hospitals', mapGeneral:'General', mapCardiac:'Cardiac', mapDental:'Dental',
+    mapOrtho:'Orthopaedic', mapMaternity:'Maternity', mapPaed:'Paediatrics',
+    mapFindBtn:'🗺️ Find Now',
+    mapHint:'Enter your location and click Find Now to see nearby hospitals',
+    // Delivery
+    delTag:'Express Delivery', delTitle:'Medicine Delivery in 10 Minutes',
+    delSub:'Order from nearest pharmacies — delivered to your doorstep',
+    delFormTitle:'🛒 Order Medicines',
+    delName:'Your Name', delNamePh:'Full name', delPhone:'Phone',
+    delAddr:'Delivery Address', delAddrPh:'Full address with landmark',
+    delMeds:'Medicines (list or upload prescription)', delMedsPh:'e.g. Paracetamol 500mg x2...',
+    delPrescLabel:'Upload Prescription (optional)',
+    delOrderBtn:'🚚 Place Order — 10 Min Delivery',
+    delNearbyTitle:'Nearby Pharmacies',
+    available:'● Available', busy:'⚡ Busy',
+    // Reminder
+    remTag:'Smart Notifications', remTitle:'Medication & Appointment Reminders',
+    remSub:'Never miss a medicine or check-up. Especially helpful for pregnant women.',
+    remAddTitle:'➕ Add New Reminder',
+    remMedName:'Medicine / Appointment Name', remMedNamePh:'e.g. Metformin 500mg',
+    remType:'Type',
+    remTypeMed:'💊 Medicine', remTypeAppt:'🩺 Doctor Appointment',
+    remTypePrenatal:'🤰 Prenatal Check-up', remTypeVaccine:'💉 Vaccination',
+    remTime:'Reminder Time', remFreq:'Frequency',
+    freqDaily:'Daily', freqTwiceDaily:'Twice Daily', freqWeekly:'Weekly', freqOnce:'One Time',
+    remSetBtn:'⏰ Set Reminder',
+    remActiveTitle:'Active Reminders',
+    statusActive:'Active', statusUpcoming:'Upcoming',
+    // Cooking
+    cookTag:'Healthy Living', cookTitle:'Healthy Recipes for Your Body',
+    cookSub:'Personalized recipes to gain weight, lose weight, control diabetes, and boost immunity',
+    recipeAll:'All', recipeWeightloss:'Weight Loss', recipeWeightgain:'Weight Gain',
+    recipeDiabetes:'Diabetes', recipeHeart:'Heart Health', recipeImmunity:'Immunity Boost', recipeBaby:'Baby Food',
+    // Sessions
+    sesTag:'Live & Recorded', sesTitle:'Doctor Online Sessions',
+    sesSub:'Attend live sessions or watch recorded consultations. Register to participate.',
+    // Checkup
+    checkTag:'Digital Health Monitor', checkTitle:'Basic Health Checkups',
+    checkSub:'AI-powered health monitoring using algorithms for accurate results',
+    checkQuickTitle:'🩺 Quick Health Check',
+    checkSys:'Systolic BP (mmHg)', checkDia:'Diastolic BP (mmHg)',
+    checkHR:'Heart Rate (bpm)', checkBS:'Blood Sugar (mg/dL)',
+    checkAnalyzeBtn:'🔬 Analyze',
+    // Retinal
+    eyeTag:'Eye Care AI', eyeTitle:'Retinal & Vision Health',
+    eyeSub:'Enter your sight values for personalized screen-time, food, and care recommendations',
+    eyeFormTitle:'👁️ Enter Vision Details',
+    eyeRS:'Right Eye (Sphere)', eyeLS:'Left Eye (Sphere)',
+    eyeRC:'Right Cylinder', eyeLC:'Left Cylinder',
+    eyeAge:'Age', eyeScreen:'Daily Screen Time (hrs)',
+    eyeBtn:'👁️ Get Recommendations',
+    eyeResultTitle:'Eye Care Plan', eyeResultEmpty:'Enter your vision details to get personalized care plan',
+    // Baby
+    babyTag:'Infant Care', babyTitle:'Baby Care Guide',
+    babySub:'Complete guide for feeding, milestones, vaccines, symptoms, and care',
+    babyFeeding:'🍼 Feeding', babyMilestones:'📈 Milestones', babyVaccines:'💉 Vaccines',
+    babySymptoms:'🤒 Symptoms', babyTips:'💡 Care Tips',
+    // Tips
+    tipsTag:'Daily Wellness', tipsTitle:'Essential Health Tips',
+    tipsSub:'Proven daily habits and tips every person should know and follow',
+    // QR
+    qrTag:'AI Services', qrTitle:'QR Scanner & Digital ID',
+    qrSub:'Scan patient QR codes or generate your health identity card',
+    qrScanTitle:'Scan QR Code', qrScanNote:'Use camera or upload QR image',
+    qrOpenCamera:'📷 Open Camera',
+    qrGenTitle:'Generate Health Card',
+    qrNamePh:'Your name', qrIdPh:'Patient ID / Phone', qrBloodGroup:'Blood Group',
+    qrGenBtn:'🪪 Generate Health Card',
+    // Prescription
+    prescTag:'Digital Records', prescTitle:'Download Prescription',
+    prescSub:'Access your prescriptions by entering your details',
+    prescAccessTitle:'Access Your Prescription',
+    prescPatientName:'Patient Name', prescPatientNamePh:'Full name',
+    prescRegPhone:'Registered Phone', prescFindBtn:'🔍 Find My Prescriptions',
+  },
+  hi: {
+    logoSwaasthya:'स्वास्थ्य', logoFor:' के लिए ', logoEverything:'सब कुछ',
+    heroSwaasthya:'स्वास्थ्य', heroFor:' के लिए ', heroEverything:'सब कुछ',
+    navHome:'होम', navChat:'AI चैट', navTriage:'ट्राइएज', navAppt:'अपॉइंटमेंट',
+    navBmi:'बीएमआई', navMedicine:'दवाई', navMap:'अस्पताल खोजें', navCooking:'स्वस्थ भोजन',
+    navSessions:'डॉ. सत्र', navCheckup:'जांच', navBaby:'शिशु देखभाल', navTips:'स्वास्थ्य टिप्स',
+    menuReminder:'दवा अनुस्मारक', menuDelivery:'दवा डिलीवरी', menuRetinal:'नेत्र स्वास्थ्य',
+    menuPrescription:'प्रिस्क्रिप्शन डाउनलोड', menuQr:'QR स्कैनर',
+    menuContact:'हमसे संपर्क करें', menuAbout:'हमारे बारे में',
+    heroTag:'सभी के लिए AI-संचालित स्वास्थ्य मंच',
+    heroTitleLine1:'आपका स्वास्थ्य,',
+    heroSub:'AI ट्राइएज से घर पर दवाई डिलीवरी तक — स्वास्थ्य के लिए सब कुछ आपका संपूर्ण स्वास्थ्य पारिस्थितिकी तंत्र है, 24/7 आपकी भाषा में।',
+    btnTalkAI:'🤖 AI डॉक्टर से बात करें →',
+    btnBookAppt:'📅 अपॉइंटमेंट बुक करें',
+    btnCheckSymptoms:'🔍 लक्षण जांचें',
+    statPatients:'मरीजों की सेवा', statAccuracy:'% AI सटीकता', statLanguages:'भाषाएँ',
+    statHospitals:'साझेदार अस्पताल', statDelivery:'मिनट डिलीवरी',
+    fc1:'मरीज ट्राइएज ✓', fc2:'दवा अनुस्मारक भेजा गया',
+    fc3:'निकटतम अस्पताल: 1.2 किमी', fc4:'हृदय गति: <b style="color:var(--accent)">72 bpm</b>',
+    featureTag:'संपूर्ण स्वास्थ्य पारिस्थितिकी तंत्र',
+    featureTitle:'एक मंच पर सब कुछ',
+    featureSub:'निदान से डिलीवरी तक — आपकी उंगलियों पर AI-संचालित देखभाल',
+    fc_chatTitle:'AI स्वास्थ्य चैटबॉट', fc_chatDesc:'24/7 बुद्धिमान स्वास्थ्य सहायक। आहार और व्यायाम योजनाएँ तुरंत प्राप्त करें।',
+    fc_apptTitle:'ऑनलाइन अपॉइंटमेंट', fc_apptDesc:'पास के विशेषज्ञ अस्पतालों में अपॉइंटमेंट बुक करें।',
+    fc_bmiTitle:'बीएमआई कैलकुलेटर', fc_bmiDesc:'व्यक्तिगत आहार और व्यायाम सुझावों के साथ BMI जानें।',
+    fc_mapTitle:'अस्पताल खोजक', fc_mapDesc:'क्वांटम-अनुकूलित रूटिंग से निकटतम अस्पताल खोजें।',
+    fc_delTitle:'10 मिनट में दवा डिलीवरी', fc_delDesc:'पास की फार्मेसी से दवाइयाँ मंगवाएं, 10 मिनट में।',
+    fc_remTitle:'स्मार्ट अनुस्मारक', fc_remDesc:'दवा, अपॉइंटमेंट और प्रसव पूर्व जांच के लिए अनुस्मारक।',
+    fc_cookTitle:'स्वस्थ व्यंजन', fc_cookDesc:'वजन बढ़ाने, घटाने, मधुमेह, हृदय स्वास्थ्य के लिए व्यंजन।',
+    fc_sesTitle:'डॉक्टर सत्र', fc_sesDesc:'विशेषज्ञ डॉक्टरों के लाइव या रिकॉर्डेड सत्र देखें।',
+    fc_checkTitle:'बुनियादी स्वास्थ्य जांच', fc_checkDesc:'रक्तचाप, हृदय गति, मधुमेह आदि की AI जांच।',
+    fc_eyeTitle:'नेत्र स्वास्थ्य', fc_eyeDesc:'दृष्टि मूल्य दर्ज करें और व्यक्तिगत आँखों की देखभाल पाएं।',
+    fc_babyTitle:'शिशु देखभाल', fc_babyDesc:'शिशु के आहार, मील के पत्थर, टीके और देखभाल की पूरी गाइड।',
+    fc_tipsTitle:'स्वास्थ्य टिप्स', fc_tipsDesc:'प्रमाणित दैनिक स्वास्थ्य आदतें जो हर व्यक्ति को जाननी चाहिए।',
+    chatTag:'AI संचालित', chatTitle:'स्वास्थ्य AI सहायक',
+    chatSub:'रिपोर्ट अपलोड करें, लक्षण पूछें, अपनी भाषा में व्यक्तिगत स्वास्थ्य मार्गदर्शन पाएं',
+    chatDisclaimer:'यह AI केवल सामान्य स्वास्थ्य शिक्षा प्रदान करता है। आपातकाल में 108 पर कॉल करें।',
+    uploadLabel:'📎 रिपोर्ट अपलोड करें:',
+    chatPlaceholder:'अपना स्वास्थ्य प्रश्न पूछें...',
+    micListening:'🎤 सुन रहा हूँ... बोलिए',
+    quickLabel:'त्वरित:',
+    qcDengue:'डेंगू?', qcDiet:'आहार योजना', qcDiabetes:'मधुमेह आहार',
+    qcVaccines:'बच्चे के टीके', qcBP:'बीपी नियंत्रण', qcExercise:'व्यायाम योजना',
+    triageTag:'AI ट्राइएज इंजन', triageTitle:'लक्षण मूल्यांकन',
+    triageSub:'आपके अगले कदमों को निर्देशित करने के लिए AI-संचालित जोखिम विश्लेषण',
+    triageFormTitle:'मरीज का विवरण दर्ज करें',
+    triageAge:'आयु', triageGender:'लिंग',
+    genderMale:'पुरुष', genderFemale:'महिला', genderOther:'अन्य',
+    triageDesc:'विवरण', triageDescPh:'अपनी स्थिति बताएं...',
+    triageSelectSymp:'लक्षण चुनें',
+    sympFever:'बुखार', sympHeadache:'सिरदर्द', sympCough:'खांसी', sympChestPain:'सीने में दर्द',
+    sympBreath:'सांस फूलना', sympNausea:'मतली', sympVomiting:'उल्टी', sympDiarrhea:'दस्त',
+    sympFatigue:'थकान', sympDizziness:'चक्कर', sympJointPain:'जोड़ों में दर्द', sympRash:'चकत्ते',
+    sympUnconscious:'बेहोशी', sympAbdominal:'पेट दर्द', sympSwelling:'सूजन',
+    triageBtn:'🔍 लक्षण विश्लेषण करें',
+    triageResultTitle:'AI मूल्यांकन', triageResultEmpty:'AI मूल्यांकन देखने के लिए लक्षण दर्ज करें',
+    riskScore:'जोखिम स्कोर',
+    triageBookBtn:'अपॉइंटमेंट बुक करें', triageFindBtn:'अस्पताल खोजें',
+    apptTag:'ऑनलाइन बुकिंग', apptTitle:'अपॉइंटमेंट बुक करें',
+    apptSub:'विशेषज्ञता चुनें, रिपोर्ट अपलोड करें और तुरंत बुक करें',
+    apptSpecLabel:'विशेषज्ञता चुनें',
+    specGeneral:'सामान्य चिकित्सा', specGeneralSub:'सामान्य चिकित्सक और निदान',
+    specSkin:'त्वचा विज्ञान', specSkinSub:'त्वचा, बाल और नाखून देखभाल',
+    specEntSub:'कान, नाक और गला',
+    specDental:'दंत चिकित्सा', specDentalSub:'दांत और मौखिक स्वास्थ्य',
+    specCardiac:'हृदय रोग', specCardiacSub:'हृदय और संवहनी स्वास्थ्य',
+    specOrtho:'हड्डी रोग', specOrthoSub:'हड्डियाँ, जोड़ और रीढ़',
+    specPaed:'बाल रोग', specPaedSub:'बच्चों का स्वास्थ्य',
+    specGyne:'स्त्री रोग', specGyneSub:'महिला स्वास्थ्य और प्रसूति',
+    specNeuro:'तंत्रिका विज्ञान', specNeuroSub:'मस्तिष्क और तंत्रिका तंत्र',
+    specEye:'नेत्र विज्ञान', specEyeSub:'आँखें और दृष्टि देखभाल',
+    apptFormTitle:'मरीज और बुकिंग विवरण',
+    apptName:'पूरा नाम', apptNamePh:'आपका नाम',
+    apptPhone:'फोन नंबर', apptDate:'पसंदीदा तारीख', apptSlot:'समय स्लॉट',
+    slotMorning:'सुबह (9AM–12PM)', slotAfternoon:'दोपहर (12PM–4PM)', slotEvening:'शाम (4PM–7PM)',
+    apptReports:'मेडिकल रिपोर्ट अपलोड करें (सीधे डॉक्टर को भेजी जाती हैं)',
+    apptReportsNote:'✓ रिपोर्ट सुरक्षित रूप से आपके डॉक्टर को भेजी जाती हैं!',
+    apptNotes:'डॉक्टर के लिए नोट्स', apptNotesPh:'कोई विशेष चिंता या इतिहास...',
+    apptConfirmBtn:'📅 अपॉइंटमेंट पक्का करें',
+    bmiTag:'शारीरिक मेट्रिक्स', bmiTitle:'बीएमआई कैलकुलेटर',
+    bmiSub:'व्यक्तिगत आहार और व्यायाम योजना के साथ BMI जानें',
+    bmiFormTitle:'आपका विवरण',
+    bmiName:'पूरा नाम', bmiNamePh:'आपका नाम',
+    bmiAge:'आयु', bmiHeight:'ऊंचाई (सेमी)', bmiWeight:'वजन (किग्रा)', bmiGender:'लिंग',
+    bmiActivity:'गतिविधि स्तर',
+    actSedentary:'बैठे रहना (डेस्क जॉब)', actLight:'हल्का (1-3 दिन/सप्ताह)',
+    actModerate:'मध्यम (3-5 दिन/सप्ताह)', actActive:'सक्रिय (6-7 दिन/सप्ताह)',
+    bmiCalcBtn:'⚖️ BMI गणना करें',
+    bmiResultTitle:'आपके परिणाम', bmiResultEmpty:'BMI परिणाम देखने के लिए विवरण भरें',
+    medTag:'डिजिटल प्रिस्क्रिप्शन', medTitle:'प्रिस्क्रिप्शन डाउनलोड करें',
+    medSub:'अपनी प्रिस्क्रिप्शन एक्सेस करें और स्वास्थ्य रिपोर्ट अपलोड करें',
+    medGetPrescTitle:'📄 प्रिस्क्रिप्शन प्राप्त करें',
+    medPatientName:'मरीज का नाम', medPatientNamePh:'आपका पूरा नाम',
+    medPhone:'फोन नंबर', medVisitDate:'विजिट की तारीख',
+    medDownloadBtn:'📥 प्रिस्क्रिप्शन डाउनलोड करें',
+    medUploadTitle:'मरीज की रिपोर्ट अपलोड करें',
+    medUploadNote:'रिपोर्ट सीधे आपके डॉक्टर के डैशबोर्ड पर भेजी जाएगी।',
+    medRecentTitle:'📋 हाल की प्रिस्क्रिप्शन',
+    downloadBtn:'डाउनलोड', viewBtn:'देखें',
+    mapTag:'क्वांटम रूटिंग', mapTitle:'निकटतम अस्पताल खोजें',
+    mapSub:'AI + क्वांटम एल्गोरिदम सबसे छोटा रास्ता खोजता है',
+    mapFromPh:'आपका वर्तमान स्थान या क्षेत्र...',
+    mapAll:'सभी अस्पताल', mapGeneral:'सामान्य', mapCardiac:'हृदय', mapDental:'दंत',
+    mapOrtho:'हड्डी रोग', mapMaternity:'प्रसूति', mapPaed:'बाल रोग',
+    mapFindBtn:'🗺️ अभी खोजें',
+    mapHint:'अपना स्थान दर्ज करें और अभी खोजें पर क्लिक करें',
+    delTag:'एक्सप्रेस डिलीवरी', delTitle:'10 मिनट में दवा डिलीवरी',
+    delSub:'पास की फार्मेसी से दवाइयाँ — आपके दरवाजे तक',
+    delFormTitle:'🛒 दवाइयाँ मंगवाएं',
+    delName:'आपका नाम', delNamePh:'पूरा नाम', delPhone:'फोन',
+    delAddr:'डिलीवरी पता', delAddrPh:'लैंडमार्क के साथ पूरा पता',
+    delMeds:'दवाइयाँ (सूची या प्रिस्क्रिप्शन)', delMedsPh:'जैसे पैरासिटामोल 500mg...',
+    delPrescLabel:'प्रिस्क्रिप्शन अपलोड करें (वैकल्पिक)',
+    delOrderBtn:'🚚 ऑर्डर करें — 10 मिनट डिलीवरी',
+    delNearbyTitle:'पास की फार्मेसी',
+    available:'● उपलब्ध', busy:'⚡ व्यस्त',
+    remTag:'स्मार्ट अधिसूचनाएं', remTitle:'दवा और अपॉइंटमेंट अनुस्मारक',
+    remSub:'कोई दवा या जांच न छूटे। गर्भवती महिलाओं के लिए विशेष रूप से सहायक।',
+    remAddTitle:'➕ नया अनुस्मारक जोड़ें',
+    remMedName:'दवा / अपॉइंटमेंट का नाम', remMedNamePh:'जैसे मेटफॉर्मिन 500mg',
+    remType:'प्रकार',
+    remTypeMed:'💊 दवा', remTypeAppt:'🩺 डॉक्टर अपॉइंटमेंट',
+    remTypePrenatal:'🤰 प्रसव पूर्व जांच', remTypeVaccine:'💉 टीकाकरण',
+    remTime:'अनुस्मारक समय', remFreq:'आवृत्ति',
+    freqDaily:'प्रतिदिन', freqTwiceDaily:'दिन में दो बार', freqWeekly:'साप्ताहिक', freqOnce:'एक बार',
+    remSetBtn:'⏰ अनुस्मारक सेट करें',
+    remActiveTitle:'सक्रिय अनुस्मारक',
+    statusActive:'सक्रिय', statusUpcoming:'आगामी',
+    cookTag:'स्वस्थ जीवन', cookTitle:'आपके शरीर के लिए स्वस्थ व्यंजन',
+    cookSub:'वजन बढ़ाने, घटाने, मधुमेह और रोग प्रतिरोधक क्षमता के लिए व्यंजन',
+    recipeAll:'सभी', recipeWeightloss:'वजन घटाना', recipeWeightgain:'वजन बढ़ाना',
+    recipeDiabetes:'मधुमेह', recipeHeart:'हृदय स्वास्थ्य', recipeImmunity:'रोग प्रतिरोधक', recipeBaby:'शिशु आहार',
+    sesTag:'लाइव और रिकॉर्डेड', sesTitle:'डॉक्टर ऑनलाइन सत्र',
+    sesSub:'लाइव सत्र देखें या रिकॉर्डेड परामर्श देखें। रजिस्टर करें।',
+    checkTag:'डिजिटल स्वास्थ्य मॉनिटर', checkTitle:'बुनियादी स्वास्थ्य जांच',
+    checkSub:'एल्गोरिदम का उपयोग करके AI-संचालित स्वास्थ्य निगरानी',
+    checkQuickTitle:'🩺 त्वरित स्वास्थ्य जांच',
+    checkSys:'सिस्टोलिक BP (mmHg)', checkDia:'डायस्टोलिक BP (mmHg)',
+    checkHR:'हृदय गति (bpm)', checkBS:'रक्त शर्करा (mg/dL)',
+    checkAnalyzeBtn:'🔬 विश्लेषण करें',
+    eyeTag:'नेत्र देखभाल AI', eyeTitle:'नेत्र और दृष्टि स्वास्थ्य',
+    eyeSub:'दृष्टि मूल्य दर्ज करें और व्यक्तिगत सिफारिशें प्राप्त करें',
+    eyeFormTitle:'👁️ दृष्टि विवरण दर्ज करें',
+    eyeRS:'दाईं आँख (स्फेयर)', eyeLS:'बाईं आँख (स्फेयर)',
+    eyeRC:'दाईं सिलेंडर', eyeLC:'बाईं सिलेंडर',
+    eyeAge:'आयु', eyeScreen:'दैनिक स्क्रीन समय (घंटे)',
+    eyeBtn:'👁️ सिफारिशें प्राप्त करें',
+    eyeResultTitle:'नेत्र देखभाल योजना', eyeResultEmpty:'व्यक्तिगत योजना के लिए दृष्टि विवरण दर्ज करें',
+    babyTag:'शिशु देखभाल', babyTitle:'शिशु देखभाल गाइड',
+    babySub:'आहार, विकास, टीके, लक्षण और देखभाल की संपूर्ण गाइड',
+    babyFeeding:'🍼 आहार', babyMilestones:'📈 मील के पत्थर', babyVaccines:'💉 टीके',
+    babySymptoms:'🤒 लक्षण', babyTips:'💡 देखभाल टिप्स',
+    tipsTag:'दैनिक स्वास्थ्य', tipsTitle:'आवश्यक स्वास्थ्य टिप्स',
+    tipsSub:'प्रमाणित दैनिक आदतें जो हर व्यक्ति को जाननी और अपनानी चाहिए',
+    qrTag:'AI सेवाएं', qrTitle:'QR स्कैनर और डिजिटल ID',
+    qrSub:'मरीज QR कोड स्कैन करें या अपना स्वास्थ्य पहचान पत्र बनाएं',
+    qrScanTitle:'QR कोड स्कैन करें', qrScanNote:'कैमरा या QR छवि अपलोड करें',
+    qrOpenCamera:'📷 कैमरा खोलें',
+    qrGenTitle:'स्वास्थ्य कार्ड बनाएं',
+    qrNamePh:'आपका नाम', qrIdPh:'मरीज ID / फोन', qrBloodGroup:'रक्त समूह',
+    qrGenBtn:'🪪 स्वास्थ्य कार्ड बनाएं',
+    prescTag:'डिजिटल रिकॉर्ड', prescTitle:'प्रिस्क्रिप्शन डाउनलोड करें',
+    prescSub:'अपना विवरण दर्ज करके प्रिस्क्रिप्शन एक्सेस करें',
+    prescAccessTitle:'अपनी प्रिस्क्रिप्शन एक्सेस करें',
+    prescPatientName:'मरीज का नाम', prescPatientNamePh:'पूरा नाम',
+    prescRegPhone:'पंजीकृत फोन', prescFindBtn:'🔍 मेरी प्रिस्क्रिप्शन खोजें',
+  },
+  te: {
+    logoSwaasthya:'స్వాస్థ్య', logoFor:' అన్నింటికీ ', logoEverything:'ప్రతిదీ',
+    heroSwaasthya:'స్వాస్థ్య', heroFor:' అన్నింటికీ ', heroEverything:'ప్రతిదీ',
+    navHome:'హోమ్', navChat:'AI చాట్', navTriage:'ట్రయాజ్', navAppt:'అపాయింట్‌మెంట్',
+    navBmi:'BMI', navMedicine:'మందు', navMap:'ఆసుపత్రి వెతకండి', navCooking:'ఆరోగ్యకరమైన ఆహారం',
+    navSessions:'డా. సెషన్లు', navCheckup:'పరీక్షలు', navBaby:'శిశు సంరక్షణ', navTips:'ఆరోగ్య చిట్కాలు',
+    menuReminder:'మందు రిమైండర్లు', menuDelivery:'మందు డెలివరీ', menuRetinal:'నేత్ర ఆరోగ్యం',
+    menuPrescription:'ప్రిస్క్రిప్షన్ డౌన్‌లోడ్', menuQr:'QR స్కానర్',
+    menuContact:'మాకు సంప్రదించండి', menuAbout:'మా గురించి',
+    heroTag:'అందరికీ AI-శక్తితో ఆరోగ్య వేదిక',
+    heroTitleLine1:'మీ ఆరోగ్యం,',
+    heroSub:'AI ట్రయాజ్ నుండి ఇంటికి మందుల డెలివరీ వరకు — స్వాస్థ్య మీ సమగ్ర ఆరోగ్య వేదిక, 24/7 మీ భాషలో.',
+    btnTalkAI:'🤖 AI డాక్టర్‌తో మాట్లాడండి →',
+    btnBookAppt:'📅 అపాయింట్‌మెంట్ బుక్ చేయండి',
+    btnCheckSymptoms:'🔍 లక్షణాలు తనిఖీ చేయండి',
+    statPatients:'రోగులకు సేవ', statAccuracy:'% AI ఖచ్చితత్వం', statLanguages:'భాషలు',
+    statHospitals:'భాగస్వామ్య ఆసుపత్రులు', statDelivery:'నిమిషాల డెలివరీ',
+    fc1:'రోగి ట్రయాజ్ ✓', fc2:'మందు రిమైండర్ పంపబడింది',
+    fc3:'సమీప ఆసుపత్రి: 1.2 కిమీ', fc4:'హృదయ స్పందన: <b style="color:var(--accent)">72 bpm</b>',
+    featureTag:'సమగ్ర ఆరోగ్య పర్యావరణ వ్యవస్థ',
+    featureTitle:'అన్నీ ఒకే వేదికపై',
+    featureSub:'నిర్ధారణ నుండి డెలివరీ వరకు — AI-శక్తితో సంరక్షణ',
+    fc_chatTitle:'AI ఆరోగ్య చాట్‌బాట్', fc_chatDesc:'24/7 తెలివైన ఆరోగ్య సహాయకుడు. ఆహారం మరియు వ్యాయామ ప్రణాళికలు వెంటనే పొందండి.',
+    fc_apptTitle:'ఆన్‌లైన్ అపాయింట్‌మెంట్లు', fc_apptDesc:'సమీప ప్రత్యేక ఆసుపత్రులలో అపాయింట్‌మెంట్ బుక్ చేయండి.',
+    fc_bmiTitle:'BMI కాల్కులేటర్', fc_bmiDesc:'వ్యక్తిగత ఆహారం మరియు వ్యాయామ సిఫార్సులతో BMI లెక్కించండి.',
+    fc_mapTitle:'ఆసుపత్రి వెతుకుడు', fc_mapDesc:'క్వాంటమ్-అనుకూలీకరించిన మార్గదర్శకత్వంతో సమీప ఆసుపత్రులు వెతకండి.',
+    fc_delTitle:'10 నిమిషాల మందు డెలివరీ', fc_delDesc:'సమీప ఫార్మసీ నుండి మందులు ఆర్డర్ చేయండి. 10 నిమిషాల్లో.',
+    fc_remTitle:'స్మార్ట్ రిమైండర్లు', fc_remDesc:'మందులు, అపాయింట్‌మెంట్లు మరియు ప్రసవ పూర్వ పరీక్షలకు రిమైండర్లు.',
+    fc_cookTitle:'ఆరోగ్యకరమైన వంటకాలు', fc_cookDesc:'బరువు పెరగడం, తగ్గడం, మధుమేహం, గుండె ఆరోగ్యానికి వంటకాలు.',
+    fc_sesTitle:'డాక్టర్ సెషన్లు', fc_sesDesc:'నిపుణ డాక్టర్ల లైవ్ లేదా రికార్డెడ్ సెషన్లలో పాల్గొనండి.',
+    fc_checkTitle:'ప్రాథమిక ఆరోగ్య పరీక్షలు', fc_checkDesc:'రక్తపోటు, హృదయ స్పందన, మధుమేహం AI అల్గోరిదంలతో పర్యవేక్షించండి.',
+    fc_eyeTitle:'నేత్ర ఆరోగ్యం', fc_eyeDesc:'మీ దృష్టి విలువలు నమోదు చేసి వ్యక్తిగత కంటి సంరక్షణ చిట్కాలు పొందండి.',
+    fc_babyTitle:'శిశు సంరక్షణ', fc_babyDesc:'శిశువు ఆహారం, మైలురాళ్ళు, టీకాలు మరియు సంరక్షణకు పూర్తి గైడ్.',
+    fc_tipsTitle:'ఆరోగ్య చిట్కాలు', fc_tipsDesc:'ప్రతి వ్యక్తి తెలుసుకోవలసిన సాక్ష్య-ఆధారిత రోజువారీ ఆరోగ్య అలవాట్లు.',
+    chatTag:'AI శక్తితో', chatTitle:'స్వాస్థ్య ఆరోగ్య సహాయకుడు',
+    chatSub:'రిపోర్ట్‌లు అప్‌లోడ్ చేయండి, లక్షణాలు అడగండి, మీ భాషలో వ్యక్తిగత ఆరోగ్య మార్గదర్శకత్వం పొందండి',
+    chatDisclaimer:'ఈ AI సాధారణ ఆరోగ్య విద్యను మాత్రమే అందిస్తుంది. అత్యవసర పరిస్థితుల్లో 108 కి కాల్ చేయండి.',
+    uploadLabel:'📎 రిపోర్ట్ అప్‌లోడ్ చేయండి:',
+    chatPlaceholder:'మీ ప్రశ్న అడగండి...',
+    micListening:'🎤 వింటున్నాను... మాట్లాడండి',
+    quickLabel:'త్వరిత:',
+    qcDengue:'డెంగీ?', qcDiet:'ఆహార ప్రణాళిక', qcDiabetes:'మధుమేహ ఆహారం',
+    qcVaccines:'శిశు టీకాలు', qcBP:'BP నియంత్రణ', qcExercise:'వ్యాయామ ప్రణాళిక',
+    triageTag:'AI ట్రయాజ్ ఇంజిన్', triageTitle:'లక్షణ అంచనా',
+    triageSub:'మీ తదుపరి చర్యలను మార్గనిర్దేశం చేయడానికి AI-శక్తితో నష్ట విశ్లేషణ',
+    triageFormTitle:'రోగి వివరాలు నమోదు చేయండి',
+    triageAge:'వయసు', triageGender:'లింగం',
+    genderMale:'పురుషుడు', genderFemale:'మహిళ', genderOther:'ఇతర',
+    triageDesc:'వివరణ', triageDescPh:'మీ స్థితిని వివరించండి...',
+    triageSelectSymp:'లక్షణాలు ఎంచుకోండి',
+    sympFever:'జ్వరం', sympHeadache:'తలనొప్పి', sympCough:'దగ్గు', sympChestPain:'ఛాతీ నొప్పి',
+    sympBreath:'శ్వాస ఆడకపోవడం', sympNausea:'వికారం', sympVomiting:'వాంతి', sympDiarrhea:'విరేచనాలు',
+    sympFatigue:'అలసట', sympDizziness:'తల తిరుగుట', sympJointPain:'కీళ్ళ నొప్పి', sympRash:'దద్దుర్లు',
+    sympUnconscious:'స్పృహ కోల్పోవడం', sympAbdominal:'కడుపు నొప్పి', sympSwelling:'వాపు',
+    triageBtn:'🔍 లక్షణాలు విశ్లేషించండి',
+    triageResultTitle:'AI అంచనా', triageResultEmpty:'AI అంచనా చూడటానికి లక్షణాలు నమోదు చేయండి',
+    riskScore:'నష్ట స్కోర్',
+    triageBookBtn:'అపాయింట్‌మెంట్ బుక్ చేయండి', triageFindBtn:'ఆసుపత్రి వెతకండి',
+    apptTag:'ఆన్‌లైన్ బుకింగ్', apptTitle:'అపాయింట్‌మెంట్ బుక్ చేయండి',
+    apptSub:'ప్రత్యేకత ఎంచుకోండి, రిపోర్ట్‌లు అప్‌లోడ్ చేయండి, తక్షణమే బుక్ చేయండి',
+    apptSpecLabel:'ప్రత్యేకత ఎంచుకోండి',
+    specGeneral:'సాధారణ వైద్యం', specGeneralSub:'సాధారణ వైద్యుడు మరియు రోగ నిర్ధారణ',
+    specSkin:'డర్మటాలజీ', specSkinSub:'చర్మం, జుట్టు మరియు గోళ్ళ సంరక్షణ',
+    specEntSub:'చెవి, ముక్కు మరియు గొంతు',
+    specDental:'దంత చికిత్స', specDentalSub:'దంతాలు మరియు నోటి ఆరోగ్యం',
+    specCardiac:'హృదయ రోగ', specCardiacSub:'గుండె మరియు వాస్కులర్ ఆరోగ్యం',
+    specOrtho:'ఆర్థోపెడిక్', specOrthoSub:'ఎముకలు, కీళ్ళు మరియు వెన్నెముక',
+    specPaed:'పీడియాట్రిక్స్', specPaedSub:'పిల్లల ఆరోగ్యం',
+    specGyne:'గైనకాలజీ', specGyneSub:'మహిళా ఆరోగ్యం మరియు ప్రసూతి',
+    specNeuro:'న్యూరాలజీ', specNeuroSub:'మెదడు మరియు నాడీ వ్యవస్థ',
+    specEye:'ఆప్తమాలజీ', specEyeSub:'కళ్ళు మరియు దృష్టి సంరక్షణ',
+    apptFormTitle:'రోగి మరియు బుకింగ్ వివరాలు',
+    apptName:'పూర్తి పేరు', apptNamePh:'మీ పేరు',
+    apptPhone:'ఫోన్ నంబర్', apptDate:'ఇష్టమైన తేదీ', apptSlot:'సమయ స్లాట్',
+    slotMorning:'ఉదయం (9AM–12PM)', slotAfternoon:'మధ్యాహ్నం (12PM–4PM)', slotEvening:'సాయంత్రం (4PM–7PM)',
+    apptReports:'వైద్య నివేదికలు అప్‌లోడ్ చేయండి (నేరుగా డాక్టర్‌కు పంపబడతాయి)',
+    apptReportsNote:'✓ నివేదికలు మీ డాక్టర్‌కు సురక్షితంగా పంపబడతాయి!',
+    apptNotes:'డాక్టర్ కోసం నోట్స్', apptNotesPh:'ఏదైనా నిర్దిష్ట ఆందోళనలు...',
+    apptConfirmBtn:'📅 అపాయింట్‌మెంట్ నిర్ధారించండి',
+    bmiTag:'శారీరక మెట్రిక్స్', bmiTitle:'BMI కాల్కులేటర్',
+    bmiSub:'వ్యక్తిగత ఆహారం మరియు వ్యాయామ ప్రణాళికతో BMI పొందండి',
+    bmiFormTitle:'మీ వివరాలు',
+    bmiName:'పూర్తి పేరు', bmiNamePh:'మీ పేరు',
+    bmiAge:'వయసు', bmiHeight:'ఎత్తు (సెమీ)', bmiWeight:'బరువు (కిలోలు)', bmiGender:'లింగం',
+    bmiActivity:'కార్యాచరణ స్థాయి',
+    actSedentary:'నిశ్చలంగా (డెస్క్ జాబ్)', actLight:'తేలికపాటి (వారంలో 1-3 రోజులు)',
+    actModerate:'మధ్యస్థం (వారంలో 3-5 రోజులు)', actActive:'చురుకుగా (వారంలో 6-7 రోజులు)',
+    bmiCalcBtn:'⚖️ BMI లెక్కించండి',
+    bmiResultTitle:'మీ ఫలితాలు', bmiResultEmpty:'BMI ఫలితాలు చూడటానికి వివరాలు నింపండి',
+    medTag:'డిజిటల్ ప్రిస్క్రిప్షన్', medTitle:'ప్రిస్క్రిప్షన్ డౌన్‌లోడ్ చేయండి',
+    medSub:'మీ ప్రిస్క్రిప్షన్లు యాక్సెస్ చేయండి మరియు ఆరోగ్య నివేదికలు అప్‌లోడ్ చేయండి',
+    medGetPrescTitle:'📄 ప్రిస్క్రిప్షన్ పొందండి',
+    medPatientName:'రోగి పేరు', medPatientNamePh:'మీ పూర్తి పేరు',
+    medPhone:'ఫోన్ నంబర్', medVisitDate:'సందర్శన తేదీ',
+    medDownloadBtn:'📥 ప్రిస్క్రిప్షన్ డౌన్‌లోడ్ చేయండి',
+    medUploadTitle:'రోగి నివేదికలు అప్‌లోడ్ చేయండి',
+    medUploadNote:'నివేదికలు నేరుగా మీ డాక్టర్ డాష్‌బోర్డ్‌కు పంపబడతాయి.',
+    medRecentTitle:'📋 ఇటీవలి ప్రిస్క్రిప్షన్లు',
+    downloadBtn:'డౌన్‌లోడ్', viewBtn:'చూడండి',
+    mapTag:'క్వాంటమ్ మార్గదర్శకత్వం', mapTitle:'సమీప ఆసుపత్రి వెతకండి',
+    mapSub:'AI + క్వాంటమ్ అల్గోరిదం అతి తక్కువ మార్గాన్ని కనుగొంటుంది',
+    mapFromPh:'మీ ప్రస్తుత స్థానం లేదా ప్రాంతం...',
+    mapAll:'అన్ని ఆసుపత్రులు', mapGeneral:'సాధారణ', mapCardiac:'గుండె', mapDental:'దంత',
+    mapOrtho:'ఆర్థోపెడిక్', mapMaternity:'ప్రసూతి', mapPaed:'శిశు',
+    mapFindBtn:'🗺️ ఇప్పుడు వెతకండి',
+    mapHint:'మీ స్థానాన్ని నమోదు చేసి ఇప్పుడు వెతకండి నొక్కండి',
+    delTag:'ఎక్స్‌ప్రెస్ డెలివరీ', delTitle:'10 నిమిషాల్లో మందు డెలివరీ',
+    delSub:'సమీప ఫార్మసీల నుండి — మీ తలుపు వద్దకు',
+    delFormTitle:'🛒 మందులు ఆర్డర్ చేయండి',
+    delName:'మీ పేరు', delNamePh:'పూర్తి పేరు', delPhone:'ఫోన్',
+    delAddr:'డెలివరీ చిరునామా', delAddrPh:'ల్యాండ్‌మార్క్‌తో పూర్తి చిరునామా',
+    delMeds:'మందులు (జాబితా లేదా ప్రిస్క్రిప్షన్)', delMedsPh:'ఉదా. పారసిటమాల్ 500mg...',
+    delPrescLabel:'ప్రిస్క్రిప్షన్ అప్‌లోడ్ చేయండి (ఐచ్ఛికం)',
+    delOrderBtn:'🚚 ఆర్డర్ చేయండి — 10 నిమిషాల డెలివరీ',
+    delNearbyTitle:'సమీప ఫార్మసీలు',
+    available:'● అందుబాటులో', busy:'⚡ బిజీ',
+    remTag:'స్మార్ట్ నోటిఫికేషన్లు', remTitle:'మందు మరియు అపాయింట్‌మెంట్ రిమైండర్లు',
+    remSub:'ఏ మందూ లేదా పరీక్షా మిస్ అవ్వకండి. గర్భిణీ స్త్రీలకు ప్రత్యేకంగా ఉపయోగకరం.',
+    remAddTitle:'➕ కొత్త రిమైండర్ జోడించండి',
+    remMedName:'మందు / అపాయింట్‌మెంట్ పేరు', remMedNamePh:'ఉదా. మెట్‌ఫార్మిన్ 500mg',
+    remType:'రకం',
+    remTypeMed:'💊 మందు', remTypeAppt:'🩺 డాక్టర్ అపాయింట్‌మెంట్',
+    remTypePrenatal:'🤰 ప్రసవ పూర్వ పరీక్ష', remTypeVaccine:'💉 టీకా',
+    remTime:'రిమైండర్ సమయం', remFreq:'పౌనఃపున్యం',
+    freqDaily:'రోజువారీ', freqTwiceDaily:'రోజుకు రెండుసార్లు', freqWeekly:'వారంవారీ', freqOnce:'ఒకసారి',
+    remSetBtn:'⏰ రిమైండర్ సెట్ చేయండి',
+    remActiveTitle:'క్రియాశీల రిమైండర్లు',
+    statusActive:'క్రియాశీల', statusUpcoming:'రాబోయే',
+    cookTag:'ఆరోగ్యకరమైన జీవితం', cookTitle:'మీ శరీరానికి ఆరోగ్యకరమైన వంటకాలు',
+    cookSub:'బరువు పెరగడం, తగ్గడం, మధుమేహం మరియు రోగనిరోధకత కోసం వంటకాలు',
+    recipeAll:'అన్నీ', recipeWeightloss:'బరువు తగ్గడం', recipeWeightgain:'బరువు పెరగడం',
+    recipeDiabetes:'మధుమేహం', recipeHeart:'గుండె ఆరోగ్యం', recipeImmunity:'రోగనిరోధకత', recipeBaby:'శిశు ఆహారం',
+    sesTag:'లైవ్ మరియు రికార్డెడ్', sesTitle:'డాక్టర్ ఆన్‌లైన్ సెషన్లు',
+    sesSub:'లైవ్ సెషన్లలో పాల్గొనండి లేదా రికార్డెడ్ సంప్రదింపులు చూడండి.',
+    checkTag:'డిజిటల్ ఆరోగ్య పర్యవేక్షణ', checkTitle:'ప్రాథమిక ఆరోగ్య పరీక్షలు',
+    checkSub:'అల్గోరిదంలతో AI-శక్తితో ఆరోగ్య పర్యవేక్షణ',
+    checkQuickTitle:'🩺 త్వరిత ఆరోగ్య తనిఖీ',
+    checkSys:'సిస్టోలిక్ BP (mmHg)', checkDia:'డయాస్టోలిక్ BP (mmHg)',
+    checkHR:'హృదయ స్పందన (bpm)', checkBS:'రక్తంలో చక్కెర (mg/dL)',
+    checkAnalyzeBtn:'🔬 విశ్లేషించండి',
+    eyeTag:'కంటి సంరక్షణ AI', eyeTitle:'నేత్ర మరియు దృష్టి ఆరోగ్యం',
+    eyeSub:'మీ దృష్టి విలువలు నమోదు చేసి వ్యక్తిగత సిఫార్సులు పొందండి',
+    eyeFormTitle:'👁️ దృష్టి వివరాలు నమోదు చేయండి',
+    eyeRS:'కుడి కంటి (స్ఫియర్)', eyeLS:'ఎడమ కంటి (స్ఫియర్)',
+    eyeRC:'కుడి సిలిండర్', eyeLC:'ఎడమ సిలిండర్',
+    eyeAge:'వయసు', eyeScreen:'రోజువారీ స్క్రీన్ సమయం (గంటలు)',
+    eyeBtn:'👁️ సిఫార్సులు పొందండి',
+    eyeResultTitle:'కంటి సంరక్షణ ప్రణాళిక', eyeResultEmpty:'వ్యక్తిగత ప్రణాళిక కోసం దృష్టి వివరాలు నమోదు చేయండి',
+    babyTag:'శిశు సంరక్షణ', babyTitle:'శిశు సంరక్షణ గైడ్',
+    babySub:'ఆహారం, మైలురాళ్ళు, టీకాలు, లక్షణాలు మరియు సంరక్షణకు పూర్తి గైడ్',
+    babyFeeding:'🍼 ఆహారం', babyMilestones:'📈 మైలురాళ్ళు', babyVaccines:'💉 టీకాలు',
+    babySymptoms:'🤒 లక్షణాలు', babyTips:'💡 సంరక్షణ చిట్కాలు',
+    tipsTag:'రోజువారీ ఆరోగ్యం', tipsTitle:'అవసరమైన ఆరోగ్య చిట్కాలు',
+    tipsSub:'ప్రతి వ్యక్తి తెలుసుకోవాల్సిన రుజువు-ఆధారిత రోజువారీ అలవాట్లు',
+    qrTag:'AI సేవలు', qrTitle:'QR స్కానర్ మరియు డిజిటల్ ID',
+    qrSub:'రోగి QR కోడ్‌లు స్కాన్ చేయండి లేదా మీ ఆరోగ్య గుర్తింపు కార్డ్ రూపొందించండి',
+    qrScanTitle:'QR కోడ్ స్కాన్ చేయండి', qrScanNote:'కెమెరా లేదా QR చిత్రాన్ని అప్‌లోడ్ చేయండి',
+    qrOpenCamera:'📷 కెమెరా తెరవండి',
+    qrGenTitle:'ఆరోగ్య కార్డ్ రూపొందించండి',
+    qrNamePh:'మీ పేరు', qrIdPh:'రోగి ID / ఫోన్', qrBloodGroup:'రక్త గ్రూప్',
+    qrGenBtn:'🪪 ఆరోగ్య కార్డ్ రూపొందించండి',
+    prescTag:'డిజిటల్ రికార్డులు', prescTitle:'ప్రిస్క్రిప్షన్ డౌన్‌లోడ్ చేయండి',
+    prescSub:'మీ వివరాలు నమోదు చేసి ప్రిస్క్రిప్షన్లు యాక్సెస్ చేయండి',
+    prescAccessTitle:'మీ ప్రిస్క్రిప్షన్ యాక్సెస్ చేయండి',
+    prescPatientName:'రోగి పేరు', prescPatientNamePh:'పూర్తి పేరు',
+    prescRegPhone:'నమోదిత ఫోన్', prescFindBtn:'🔍 నా ప్రిస్క్రిప్షన్లు వెతకండి',
+  }
+};
+
+let currentLang = localStorage.getItem('swaasthyaLang') || 'en';
+
+function t(key) {
+  return (T[currentLang] && T[currentLang][key]) || (T.en[key]) || key;
+}
+
+function setLang(lang) {
+  currentLang = lang;
+  localStorage.setItem('swaasthyaLang', lang);
+  document.getElementById('globalLang').value = lang;
+
+  // Update logo
+  document.getElementById('logoSwaasthya').textContent = t('logoSwaasthya');
+  document.getElementById('logoFor').textContent = t('logoFor');
+  document.getElementById('logoEverything').textContent = t('logoEverything');
+
+  // Update hero title parts
+  document.getElementById('heroSwaasthya').textContent = t('heroSwaasthya');
+  document.getElementById('heroFor').textContent = t('heroFor');
+  document.getElementById('heroEverything').textContent = t('heroEverything');
+
+  // Update all data-tk elements (text content)
+  document.querySelectorAll('[data-tk]').forEach(el => {
+    const key = el.getAttribute('data-tk');
+    const val = t(key);
+    if(val !== key) el.innerHTML = val;
+  });
+
+  // Update all data-tk-ph elements (placeholder)
+  document.querySelectorAll('[data-tk-ph]').forEach(el => {
+    const key = el.getAttribute('data-tk-ph');
+    const val = t(key);
+    if(val !== key) el.setAttribute('placeholder', val);
+  });
+
+  // Update chat language chips
+  setChatLang(lang, null);
+
+  // Sync chat lang pills selection
+  document.querySelectorAll('#chatLangPills .chip').forEach(b => b.classList.remove('sel'));
+  const matchPill = [...document.querySelectorAll('#chatLangPills .chip')].find(b => {
+    return (lang==='en' && b.textContent==='English') ||
+           (lang==='hi' && b.textContent==='हिन्दी') ||
+           (lang==='te' && b.textContent==='తెలుగు');
+  });
+  if(matchPill) matchPill.classList.add('sel');
+
+  // Page title
+  document.title = `SWAASTHYA ${t('logoFor')} ${t('logoEverything')} — Intelligent Health Platform`;
+
+  showToast('🌐 Language changed');
+}
+
+// ===================== TRIAGE =====================
+let selSymptoms=[];
+function toggleChip(el){
+  el.classList.toggle('sel');
+  const s=el.textContent;
+  el.classList.contains('sel')?selSymptoms.push(s):selSymptoms=selSymptoms.filter(x=>x!==s);
+}
+function runTriage(){
+  const age=document.getElementById('t-age').value;
+  if(!age&&selSymptoms.length===0){showToast('⚠️ '+t('triageAge')+' / '+t('triageSelectSymp'));return;}
+  const syms=selSymptoms.join(', ')||'reported symptoms';
+  let level='low';
+  const highSyms=[t('sympChestPain'),'Chest Pain',t('sympBreath'),'Breathlessness',t('sympUnconscious'),'Unconsciousness'];
+  const medSyms=[t('sympFever'),'Fever',t('sympDiarrhea'),'Diarrhea',t('sympVomiting'),'Vomiting'];
+  if(selSymptoms.some(s=>highSyms.includes(s)))level='high';
+  else if(selSymptoms.some(s=>medSyms.includes(s))||selSymptoms.length>=3)level='med';
+  const levels={
+    high:{sc:88,col:'#ff4444',lbl:'CRITICAL — IMMEDIATE CARE',cls:'urgency-high',txt:'🚨 High urgency detected. Symptoms indicate a potentially serious condition. Please go to the nearest hospital immediately or call 108.'},
+    med:{sc:54,col:'#ffaa00',lbl:'MODERATE — SEEK CARE SOON',cls:'urgency-med',txt:'⚠️ Moderate risk. Your symptoms suggest a condition that needs medical attention within 24–48 hours.'},
+    low:{sc:24,col:'#00cc88',lbl:'LOW RISK — MONITOR & REST',cls:'urgency-low',txt:'✅ Low risk. Reported symptoms appear minor. Rest, stay hydrated, and monitor. If symptoms worsen, consult a doctor.'},
+  };
+  const r=levels[level];
+  document.getElementById('resultEmpty').style.display='none';
+  const rc=document.getElementById('resultContent');
+  rc.style.display='block';rc.classList.add('zoom-in');
+  document.getElementById('riskBar').style.width='0';
+  document.getElementById('riskBar').style.background=`linear-gradient(90deg,${r.col}88,${r.col})`;
+  setTimeout(()=>document.getElementById('riskBar').style.width=r.sc+'%',80);
+  document.getElementById('riskScore').textContent=r.sc+'/100';
+  document.getElementById('riskScore').style.color=r.col;
+  document.getElementById('urgencyBadge').innerHTML=`<span class="urgency-badge ${r.cls}">${r.lbl}</span>`;
+  document.getElementById('resultFindings').innerHTML=`${r.txt}<br><br><b>Symptoms identified:</b> ${syms}`;
+  showToast('✅ Triage analysis complete');
+}
+
+// ===================== APPOINTMENT =====================
+let selSpec='General Medicine';
+function selectSpec(el,spec){
+  document.querySelectorAll('.hosp-card').forEach(c=>c.classList.remove('selected'));
+  el.classList.add('selected');selSpec=spec;
+}
+function bookAppt(){
+  const name=document.getElementById('a-name').value;
+  const phone=document.getElementById('a-phone').value;
+  if(!name||!phone){showToast('⚠️ Enter name and phone');return;}
+  showToast(`✅ Appointment booked at ${selSpec}! Confirmation sent to ${phone}`);
+}
+
+// ===================== BMI =====================
+function calcBMI(){
+  const h=parseFloat(document.getElementById('bmi-height').value);
+  const w=parseFloat(document.getElementById('bmi-weight').value);
+  const age=parseInt(document.getElementById('bmi-age').value);
+  const name=document.getElementById('bmi-name').value||'You';
+  if(!h||!w||!age){showToast('⚠️ Fill all fields');return;}
+  const bmi=w/((h/100)**2);
+  let cat,col,diet,exercise,idealMin,idealMax;
+  idealMin=(18.5*(h/100)**2).toFixed(1);
+  idealMax=(24.9*(h/100)**2).toFixed(1);
+  if(bmi<18.5){cat='Underweight';col='#007bff';diet='High calorie, protein-rich foods: eggs, paneer, nuts, banana shake, full-fat dairy, legumes, rice, wholegrains. 5-6 meals/day.';exercise='Strength training 4x/week: squats, deadlifts, bench press. Avoid excessive cardio.';}
+  else if(bmi<25){cat='Normal Weight';col='#00cc88';diet='Balanced diet: 40% carbs, 30% protein, 30% healthy fats. Plenty of vegetables, fruits, and water.';exercise='30 min moderate cardio 5x/week + 2x strength training. Yoga or stretching.';}
+  else if(bmi<30){cat='Overweight';col='#ffaa00';diet='Calorie deficit: high fiber veggies, lean protein, whole grains. Avoid sugar, refined carbs, fried foods.';exercise='45 min cardio 5x/week: walking, cycling, swimming. Strength training 3x/week.';}
+  else{cat='Obese';col='#ff4444';diet='Low calorie, high nutrition. Consult a dietitian. Focus on vegetables, legumes, protein. Cut sugar and processed foods.';exercise='Start gentle: 20-min walks, increase gradually. Consult doctor.';}
+  document.getElementById('bmiEmpty').style.display='none';
+  const c=document.getElementById('bmiContent');
+  c.style.display='block';c.className='zoom-in';
+  c.innerHTML=`
+    <div class="bmi-result">
+      <div style="font-size:14px;color:var(--muted);margin-bottom:6px;">BMI for ${name}, ${age} years</div>
+      <div class="bmi-val" style="color:${col}">${bmi.toFixed(1)}</div>
+      <div style="font-size:18px;font-weight:700;color:${col};margin:8px 0;">${cat}</div>
+      <div style="font-size:13px;color:var(--muted);">Ideal weight range: <b style="color:var(--accent)">${idealMin}–${idealMax} kg</b></div>
+    </div>
+    <div style="margin-top:18px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--accent);margin-bottom:6px;">🥗 Diet Plan</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.75;">${diet}</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:700;color:var(--accent2);margin:14px 0 6px;">🏃 Exercise Plan</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.75;">${exercise}</div>
+    </div>
+  `;
+}
+
+// ===================== MAP =====================
+function findHospitals(){
+  const loc=document.getElementById('map-from').value||'your area';
+  const dots=document.getElementById('mapDots');
+  const hospitals=[
+    {x:'25%',y:'35%',name:'City General Hospital',dist:'0.8 km',spec:'General',col:'#00e5b0'},
+    {x:'55%',y:'40%',name:'Heart Care Center',dist:'1.2 km',spec:'Cardiac',col:'#ff4444'},
+    {x:'70%',y:'25%',name:'SmileDent Clinic',dist:'1.5 km',spec:'Dental',col:'#007bff'},
+    {x:'40%',y:'60%',name:'ENT Specialists',dist:'2.0 km',spec:'ENT',col:'#ffaa00'},
+    {x:'80%',y:'55%',name:'Ortho Plus',dist:'2.3 km',spec:'Orthopaedic',col:'#a855f7'},
+    {x:'15%',y:'65%',name:'Maternity Care',dist:'2.8 km',spec:'Maternity',col:'#ff6b35'},
+    {x:'60%',y:'70%',name:'Kids Health Clinic',dist:'3.1 km',spec:'Paediatrics',col:'#00cc88'},
+  ];
+  dots.innerHTML='';
+  hospitals.forEach(h=>{
+    const dot=document.createElement('div');
+    dot.className='map-dot';
+    dot.style.cssText=`left:${h.x};top:${h.y};background:${h.col};color:${h.col};box-shadow:0 0 12px ${h.col};`;
+    dot.title=`${h.name} — ${h.dist}`;
+    dot.onclick=()=>showToast(`🏥 ${h.name}: ${h.dist} away`);
+    dots.appendChild(dot);
+  });
+  const list=document.getElementById('hospitalList');
+  list.innerHTML=hospitals.map(h=>`
+    <div class="reminder-item" onclick="showToast('📍 Getting directions to ${h.name}')">
+      <div style="width:12px;height:12px;border-radius:50%;background:${h.col};box-shadow:0 0 8px ${h.col};flex-shrink:0;"></div>
+      <div class="reminder-info"><div class="reminder-name">${h.name}</div><div class="reminder-time">${h.spec} · ${h.dist} — Quantum optimized route</div></div>
+      <button class="btn-primary" style="font-size:11px;padding:7px 14px;" onclick="event.stopPropagation();showToast('🗺️ Directions to ${h.name} opening...')">Navigate</button>
+    </div>
+  `).join('');
+  showToast(`🗺️ Found ${hospitals.length} hospitals near ${loc}`);
+}
+
+// ===================== MEDICINE ORDER =====================
+function orderMedicine(){
+  const n=document.getElementById('del-name').value;
+  const p=document.getElementById('del-phone').value;
+  if(!n||!p){showToast('⚠️ Enter name and phone');return;}
+  showToast('✅ Order placed! Delivery in 10 minutes 🚚');
+}
+
+// ===================== REMINDER =====================
+function addReminder(){
+  const n=document.getElementById('r-name').value;
+  const time=document.getElementById('r-time').value;
+  if(!n||!time){showToast('⚠️ Enter medicine name and time');return;}
+  const type=document.getElementById('r-type').value;
+  const freq=document.getElementById('r-freq').value;
+  const el=document.createElement('div');
+  el.className='reminder-item';
+  el.style.animation='slideIn 0.4s ease';
+  el.innerHTML=`
+    <div class="reminder-icon">${type.split(' ')[0]}</div>
+    <div class="reminder-info"><div class="reminder-name">${n}</div><div class="reminder-time">${freq} · ${time}</div></div>
+    <span class="r-badge" style="background:rgba(0,229,176,0.1);color:var(--accent);border:1px solid rgba(0,229,176,0.2);">${t('statusActive')}</span>
+  `;
+  document.getElementById('reminderList').prepend(el);
+  document.getElementById('r-name').value='';
+  showToast('⏰ Reminder set successfully!');
+}
+
+// ===================== PRESCRIPTION =====================
+function downloadPrescription(){
+  const n=document.getElementById('presc-name').value;
+  const p=document.getElementById('presc-phone').value;
+  if(!n||!p){showToast('⚠️ Enter name and phone');return;}
+  showToast('📥 Prescription downloading...');
+}
+function uploadReports(el){
+  if(el.files.length)showToast(`✅ ${el.files.length} report(s) uploaded to doctor dashboard`);
+}
+function fetchPrescription(){
+  const n=document.getElementById('pr2-name').value;
+  const p=document.getElementById('pr2-phone').value;
+  if(!n||!p){showToast('⚠️ Enter name and phone');return;}
+  document.getElementById('pr2Result').innerHTML=`
+    <div style="font-size:13px;color:var(--success);padding:12px;background:rgba(0,204,136,0.1);border-radius:10px;border:1px solid rgba(0,204,136,0.2);">
+      ✅ Found 3 prescriptions for <b>${n}</b>. Downloading...
+    </div>`;
+  setTimeout(()=>showToast('📥 Prescriptions ready'),500);
+}
+
+// ===================== CHECKUP =====================
+function initCheckup(){
+  const metrics=[
+    {icon:'🩸',name:'Blood Pressure',desc:'AI analysis of your BP with risk assessment and lifestyle recommendations'},
+    {icon:'❤️',name:'Heart Rate',desc:'Resting and active heart rate monitoring with arrhythmia detection AI'},
+    {icon:'💉',name:'Blood Sugar',desc:'Fasting and post-meal glucose tracking with diabetes risk scoring'},
+    {icon:'🔬',name:'Hemoglobin',desc:'AI estimation of hemoglobin levels and anemia risk assessment'},
+    {icon:'🦋',name:'Thyroid Check',desc:'Symptom-based thyroid function assessment with dietary recommendations'},
+    {icon:'☀️',name:'Vitamin D & B12',desc:'Deficiency risk scoring based on symptoms, diet, and sun exposure'},
+    {icon:'👣',name:'Step Counter',desc:'Daily activity tracking with personalized fitness goals and progress'},
+    {icon:'🫁',name:'Lung Function',desc:'Breathing assessment with recommendations for respiratory health'},
+  ];
+  document.getElementById('checkupGrid').innerHTML=metrics.map(m=>`
+    <div class="check-card" onclick="showToast('🩺 ${m.name} monitoring')">
+      <div class="check-icon">${m.icon}</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;">${m.name}</div>
+      <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.5;">${m.desc}</div>
+    </div>
+  `).join('');
+}
+function analyzeCheckup(){
+  const sys=parseInt(document.getElementById('c-sys').value)||0;
+  const dia=parseInt(document.getElementById('c-dia').value)||0;
+  const hr=parseInt(document.getElementById('c-hr').value)||0;
+  const bs=parseInt(document.getElementById('c-bs').value)||0;
+  if(!sys&&!dia&&!hr&&!bs){showToast('⚠️ Enter at least one value');return;}
+  let results=[];
+  if(sys&&dia){
+    if(sys<120&&dia<80)results.push({icon:'✅',name:'Blood Pressure',val:`${sys}/${dia} mmHg`,status:'Normal',col:'var(--success)'});
+    else if(sys<130&&dia<80)results.push({icon:'⚠️',name:'Blood Pressure',val:`${sys}/${dia} mmHg`,status:'Elevated',col:'var(--warn)'});
+    else results.push({icon:'🚨',name:'Blood Pressure',val:`${sys}/${dia} mmHg`,status:'High — Consult Doctor',col:'var(--danger)'});
+  }
+  if(hr){
+    if(hr>=60&&hr<=100)results.push({icon:'✅',name:'Heart Rate',val:`${hr} bpm`,status:'Normal',col:'var(--success)'});
+    else results.push({icon:'⚠️',name:'Heart Rate',val:`${hr} bpm`,status:hr<60?'Low (Bradycardia)':'High (Tachycardia)',col:'var(--warn)'});
+  }
+  if(bs){
+    if(bs<100)results.push({icon:'✅',name:'Blood Sugar',val:`${bs} mg/dL`,status:'Normal (Fasting)',col:'var(--success)'});
+    else if(bs<126)results.push({icon:'⚠️',name:'Blood Sugar',val:`${bs} mg/dL`,status:'Pre-diabetic range',col:'var(--warn)'});
+    else results.push({icon:'🚨',name:'Blood Sugar',val:`${bs} mg/dL`,status:'High — Consult Doctor',col:'var(--danger)'});
+  }
+  document.getElementById('checkupResult').innerHTML=results.map(r=>`
+    <div class="reminder-item" style="margin-bottom:8px;">
+      <div class="reminder-icon">${r.icon}</div>
+      <div class="reminder-info"><div class="reminder-name">${r.name}: <span style="color:${r.col}">${r.val}</span></div><div class="reminder-time">${r.status}</div></div>
+    </div>
+  `).join('');
+  showToast('🔬 Analysis complete');
+}
+
+// ===================== CHATBOT =====================
+let chatLang='en';
+const greetings={
+  en:"Namaste! 🙏 I'm SWAASTHYA AI — SWAASTHYA for Everything, your personal health assistant. I can analyze symptoms, suggest diet & exercise plans, answer health questions, and more. Upload reports for personalized advice. How can I help you today?\n\n⚠️ For emergencies, always call 108.",
+  hi:"नमस्ते! 🙏 मैं स्वास्थ्य AI हूँ — हर चीज़ के लिए स्वास्थ्य। मैं लक्षणों का विश्लेषण कर सकता हूँ, आहार और व्यायाम योजनाएँ सुझा सकता हूँ। आज आपकी कैसे सहायता करूँ?",
+  te:"నమస్కారం! 🙏 నేను స్వాస్థ్య AI — అన్నింటికీ స్వాస్థ్య, మీ వ్యక్తిగత ఆరోగ్య సహాయకుడు. మీ లక్షణాలను విశ్లేషించి, ఆహారం మరియు వ్యాయామ ప్రణాళికలు సూచించగలను. మీకు ఎలా సహాయం చేయగలను?",
+};
+const aiResponses=[
+  {k:['dengue','den'],r:"🦟 **Dengue Fever — AI Assessment**\n\n**Symptoms:** High fever (104°F+), severe headache, pain behind eyes, joint/muscle pain, skin rash, mild bleeding.\n\n**Danger signs (go to ER immediately):** Severe abdominal pain, persistent vomiting, bleeding gums, rapid breathing.\n\n**Management:** Rest, stay hydrated, take Paracetamol (NOT Aspirin/Ibuprofen). No specific antiviral exists.\n\n**Prevention:** Use mosquito repellent, wear full sleeves, eliminate stagnant water."},
+  {k:['malaria'],r:"🦟 **Malaria — AI Assessment**\n\n**Symptoms:** Cyclic fever with chills and sweating (every 48-72 hrs), headache, nausea, muscle aches, fatigue.\n\n**Diagnosis:** Immediate blood smear test. Do NOT delay treatment.\n\n**Treatment:** Chloroquine or ACT therapy prescribed by doctor. Complete the full course.\n\n**Prevention:** Sleep under insecticide-treated nets, take prophylactic medicines if traveling to endemic areas."},
+  {k:['diet','weight loss','lose weight'],r:"🥗 **AI Personalized Diet Plan for Weight Loss**\n\n**Morning:** Overnight oats with flaxseeds + green tea\n**Mid-morning:** Apple/papaya + handful almonds\n**Lunch:** Brown rice (1 cup) + dal + mixed vegetables + salad\n**Evening:** Buttermilk + sprouts\n**Dinner:** Roti (2) + sabzi + curd\n\n**Avoid:** Sugar, maida, fried foods, sodas\n**Drink:** 3+ liters water daily\n\n💡 Tip: Walk 10,000 steps daily + 45 min cardio 5x/week"},
+  {k:['weight gain','gain weight'],r:"💪 **AI Diet Plan for Weight Gain**\n\n**Morning:** 4 eggs + 2 whole wheat bread + banana shake with full-fat milk\n**Lunch:** Rice (2 cups) + chicken/paneer + dal + vegetables\n**Evening:** Protein shake + nuts\n**Dinner:** Chicken/fish/paneer + rice + vegetables + dahi\n\n🏋️ Exercise: Strength training 4x/week — squats, deadlifts, bench press"},
+  {k:['diabetes','diabetic','sugar'],r:"🩸 **Diabetes Management — AI Guide**\n\n**Recommended Foods:** Whole grains (oats, brown rice, millet), non-starchy vegetables, lean protein, low GI fruits\n\n**Foods to AVOID:** White rice, maida, sugar, sweet drinks, fried foods\n\n**Monitor:** Check fasting sugar (70-100 mg/dL normal)\n**Exercise:** 30 min walk daily reduces blood sugar significantly"},
+  {k:['blood pressure','bp','hypertension'],r:"❤️ **Blood Pressure Control — AI Guide**\n\n**Normal BP:** 120/80 mmHg\n\n**Lifestyle Changes:** Reduce salt (<5g/day), DASH diet, 30 min cardio daily, limit alcohol, quit smoking\n\n**Foods that help:** Banana, watermelon, flaxseeds, garlic, dark leafy greens\n\n**Monitor** at home — check BP at same time daily."},
+  {k:['exercise','workout'],r:"🏃 **AI Personalized Exercise Plan**\n\n**Beginner:** 20-30 min brisk walk daily. 3x/week: squats, push-ups, planks\n**Intermediate:** 45 min cardio 5x/week + 3x/week strength training\n**Advanced:** HIIT 3x/week + strength training 3x/week\n\n⚠️ Always warm up before and cool down after exercise."},
+  {k:['fever','temperature'],r:"🌡️ **Managing Fever — AI Guide**\n\n**Home Management:** Paracetamol 500mg every 4-6 hours, stay hydrated, rest\n\n**See doctor IMMEDIATELY if:** Fever >103°F, lasts >3 days, accompanied by rash or difficulty breathing, baby under 3 months with any fever"},
+  {k:['vaccin','immuniz'],r:"💉 **India Vaccination Schedule (NHP)**\n\n**At Birth:** BCG, OPV-0, Hepatitis B-1\n**6 weeks:** DPT-1, OPV-1, Hib-1, Rotavirus-1\n**9 months:** MMR-1, Vitamin A-1\n\n✅ All vaccines FREE at government health centers!\nCall 104 Health Helpline for nearest vaccination center."},
+  {k:['baby','infant','newborn'],r:"👶 **Baby Care — AI Guide**\n\n**0-6 months:** Exclusive breastfeeding — NO water, formula, or solid food needed.\n**6-12 months:** Introduce soft mashed foods: rice, dal, banana, sweet potato, curd.\n**12-24 months:** Family foods mashed, 3 meals + 2 snacks, continue breastfeeding.\n\n💡 Skin-to-skin contact, talking, and singing support brain development!"},
+];
+function getAIResp(msg){
+  const low=msg.toLowerCase();
+  const found=aiResponses.find(r=>r.k.some(k=>low.includes(k)));
+  if(found)return found.r;
+  return `Thank you for your health question about "${msg}". 🏥\n\n**General Health Advice:**\n• Stay hydrated (drink 8+ glasses of water daily)\n• Get 7-8 hours of quality sleep\n• Eat balanced meals with vegetables, protein, and whole grains\n• Exercise at least 30 minutes daily\n\nIf symptoms persist beyond 48 hours or worsen, please consult a qualified doctor.\n\n📞 **Helplines:** Emergency: 108 | Health: 104\n\n⚠️ This is AI-generated general health information, not a medical diagnosis.`;
+}
+function addMsg(txt,isUser){
+  const win=document.getElementById('chatWindow');
+  if(!win)return;
+  const div=document.createElement('div');
+  div.className='msg '+(isUser?'user':'bot');
+  div.innerHTML=`<div class="msg-avatar">${isUser?'👤':'⚕'}</div><div class="msg-bubble">${txt.replace(/\*\*(.*?)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>')}</div>`;
+  win.appendChild(div);win.scrollTop=win.scrollHeight;
+}
+function showTyping(){
+  const win=document.getElementById('chatWindow');
+  if(!win)return null;
+  const div=document.createElement('div');
+  div.className='msg bot';div.id='typingMsg';
+  div.innerHTML=`<div class="msg-avatar">⚕</div><div class="msg-bubble"><div class="typing"><div class="dot"></div><div class="dot"></div><div class="dot"></div></div></div>`;
+  win.appendChild(div);win.scrollTop=win.scrollHeight;
+  return div;
+}
+async function sendChat(){
+  const inp=document.getElementById('chatInput');
+  const msg=inp.value.trim();if(!msg)return;
+  addMsg(msg,true);inp.value='';
+  const tp=showTyping();
+  await new Promise(r=>setTimeout(r,1000+Math.random()*600));
+  if(tp)tp.remove();
+  const resp=getAIResp(msg);
+  addMsg(resp,false);
+  // TTS
+  speakText(resp.replace(/<[^>]*>/g,'').replace(/\*\*/g,'').replace(/\n/g,' '));
+}
+function quickChat(q){document.getElementById('chatInput').value=q;sendChat();}
+function initChat(){
+  const w=document.getElementById('chatWindow');
+  if(w&&w.children.length===0)addMsg(greetings[chatLang]||greetings.en,false);
+}
+function setChatLang(lang,btn){
+  chatLang=lang;
+  document.querySelectorAll('#chatLangPills .chip').forEach(b=>b.classList.remove('sel'));
+  if(btn)btn.classList.add('sel');
+  const w=document.getElementById('chatWindow');
+  if(w){w.innerHTML='';addMsg(greetings[lang]||greetings.en,false);}
+  const inp=document.getElementById('chatInput');
+  if(inp){
+    const ph={en:'Ask me about your health...',hi:'अपना स्वास्थ्य प्रश्न पूछें...',te:'మీ ప్రశ్న అడగండి...'};
+    inp.placeholder=ph[lang]||ph.en;
+  }
+}
+function handleReportUpload(el){
+  if(el.files.length){
+    setTimeout(()=>addMsg(`📎 Report "${el.files[0].name}" uploaded and analyzed. Based on the document, I recommend:\n\n• Consult your doctor for detailed interpretation\n• Maintain a healthy diet and exercise routine\n• Schedule follow-up tests in 3 months`,false),1200);
+    addMsg(`📎 Uploading report: ${el.files[0].name}...`,true);
+  }
+}
+
+// ===================== VOICE ASSISTANT =====================
+let recognition=null;
+let isListening=false;
+
+function toggleMic(){
+  if(!('webkitSpeechRecognition' in window||'SpeechRecognition' in window)){
+    showToast('⚠️ Voice input not supported in this browser. Use Chrome or Edge.');
+    return;
+  }
+  if(isListening){
+    stopListening();
+  } else {
+    startListening();
+  }
+}
+
+function startListening(){
+  const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recognition=new SpeechRecognition();
+  const langMap={en:'en-IN',hi:'hi-IN',te:'te-IN'};
+  recognition.lang=langMap[chatLang]||'en-IN';
+  recognition.continuous=false;
+  recognition.interimResults=true;
+  recognition.onstart=()=>{
+    isListening=true;
+    document.getElementById('micBtn').classList.add('listening');
+    document.getElementById('micStatus').style.display='block';
+  };
+  recognition.onresult=(e)=>{
+    let interim='',final='';
+    for(let i=e.resultIndex;i<e.results.length;i++){
+      if(e.results[i].isFinal)final+=e.results[i][0].transcript;
+      else interim+=e.results[i][0].transcript;
+    }
+    document.getElementById('chatInput').value=final||interim;
+  };
+  recognition.onend=()=>{
+    isListening=false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micStatus').style.display='none';
+    const val=document.getElementById('chatInput').value.trim();
+    if(val)sendChat();
+  };
+  recognition.onerror=(e)=>{
+    isListening=false;
+    document.getElementById('micBtn').classList.remove('listening');
+    document.getElementById('micStatus').style.display='none';
+    if(e.error==='not-allowed') showToast('⚠️ Microphone permission denied. Allow mic in browser settings.');
+    else showToast('⚠️ Voice error: '+e.error);
+  };
+  try{recognition.start();}catch(e){showToast('⚠️ Could not start voice recognition.');}
+}
+
+function stopListening(){
+  if(recognition){recognition.stop();}
+  isListening=false;
+  document.getElementById('micBtn').classList.remove('listening');
+  document.getElementById('micStatus').style.display='none';
+}
+
+function speakText(text){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const utter=new SpeechSynthesisUtterance(text.substring(0,500));
+  const langMap={en:'en-IN',hi:'hi-IN',te:'te-IN'};
+  utter.lang=langMap[chatLang]||'en-IN';
+  utter.rate=0.95;
+  utter.pitch=1;
+  // Try to find a voice matching the language
+  const voices=window.speechSynthesis.getVoices();
+  const langVoice=voices.find(v=>v.lang.startsWith(langMap[chatLang]?.split('-')[0]||'en'));
+  if(langVoice)utter.voice=langVoice;
+  window.speechSynthesis.speak(utter);
+}
+
+// Load voices async
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();
+}
+
+// ===================== RECIPES =====================
+const recipes=[
+  {cat:'weightloss',emoji:'🥗',title:'Spinach & Quinoa Bowl',tag:'Weight Loss',tagCol:'rgba(0,229,176,0.2)',tagText:'var(--accent)',desc:'High fiber, low calorie salad with chickpeas, spinach, quinoa, lemon dressing. 280 kcal.'},
+  {cat:'weightloss',emoji:'🍵',title:'Green Smoothie Detox',tag:'Weight Loss',tagCol:'rgba(0,229,176,0.2)',tagText:'var(--accent)',desc:'Spinach, cucumber, apple, ginger, lemon. Metabolism booster. 120 kcal. Best in morning.'},
+  {cat:'weightgain',emoji:'🍌',title:'Banana Peanut Shake',tag:'Weight Gain',tagCol:'rgba(0,123,255,0.2)',tagText:'var(--accent2)',desc:'2 bananas, 2 tbsp peanut butter, full-fat milk, dates, oats. 450 kcal. Post-workout mass gainer.'},
+  {cat:'weightgain',emoji:'🍚',title:'Protein Rice & Chicken',tag:'Weight Gain',tagCol:'rgba(0,123,255,0.2)',tagText:'var(--accent2)',desc:'Brown rice with grilled chicken, eggs, avocado, broccoli. 650 kcal. Muscle building power meal.'},
+  {cat:'diabetes',emoji:'🌿',title:'Bitter Gourd Stir Fry',tag:'Diabetes',tagCol:'rgba(255,107,53,0.2)',tagText:'var(--accent3)',desc:'Bitter gourd (karela) with onions and spices. Proven to lower blood sugar. Zero sugar, high fiber.'},
+  {cat:'diabetes',emoji:'🥜',title:'Methi Sprout Salad',tag:'Diabetes',tagCol:'rgba(255,107,53,0.2)',tagText:'var(--accent3)',desc:'Fenugreek sprouts, cucumber, tomato with lemon. Controls blood sugar spikes. 140 kcal.'},
+  {cat:'heart',emoji:'🫐',title:'Heart-Healthy Dal Soup',tag:'Heart Health',tagCol:'rgba(255,68,68,0.2)',tagText:'var(--danger)',desc:'Mixed dal with garlic, turmeric, and flaxseeds. Lowers LDL cholesterol. Rich in omega-3.'},
+  {cat:'heart',emoji:'🐟',title:'Grilled Fish Curry',tag:'Heart Health',tagCol:'rgba(255,68,68,0.2)',tagText:'var(--danger)',desc:'Grilled salmon/rohu with minimal oil curry. Omega-3 powerhouse for heart protection. 320 kcal.'},
+  {cat:'immunity',emoji:'🍊',title:'Immunity Boosting Kadha',tag:'Immunity',tagCol:'rgba(255,170,0,0.2)',tagText:'var(--warn)',desc:'Ginger, tulsi, cloves, black pepper, turmeric decoction. Ancient Ayurvedic immune formula.'},
+  {cat:'immunity',emoji:'🥕',title:'Rainbow Veggie Soup',tag:'Immunity',tagCol:'rgba(255,170,0,0.2)',tagText:'var(--warn)',desc:'Carrot, beetroot, tomato, pumpkin soup with garlic. Packed with Vitamins A, C, E. 180 kcal.'},
+  {cat:'baby',emoji:'🍠',title:'Sweet Potato Mash',tag:'Baby Food',tagCol:'rgba(168,85,247,0.2)',tagText:'var(--accent4)',desc:'6+ months. Soft sweet potato mashed with breast milk or formula. Rich in Vitamin A.'},
+  {cat:'baby',emoji:'🥣',title:'Rice & Dal Khichdi',tag:'Baby Food',tagCol:'rgba(168,85,247,0.2)',tagText:'var(--accent4)',desc:'8+ months. Soft rice and lentil khichdi with ghee. Complete protein and carb meal.'},
+];
+let recFilter='all';
+function filterRecipes(cat,btn){
+  recFilter=cat;
+  document.querySelectorAll('#cooking .chip').forEach(b=>b.classList.remove('sel'));
+  if(btn)btn.classList.add('sel');
+  initRecipes();
+}
+function initRecipes(){
+  const filtered=recFilter==='all'?recipes:recipes.filter(r=>r.cat===recFilter);
+  document.getElementById('recipeGrid').innerHTML=filtered.map(r=>`
+    <div class="recipe-card">
+      <div class="recipe-img" style="background:linear-gradient(135deg,var(--surface),var(--card));">${r.emoji}</div>
+      <div class="recipe-body">
+        <div class="recipe-title">${r.title}</div>
+        <span class="recipe-tag" style="background:${r.tagCol};color:${r.tagText};">${r.tag}</span>
+        <div class="recipe-desc">${r.desc}</div>
+        <button class="btn-primary" style="width:100%;margin-top:12px;font-size:12px;padding:9px;" onclick="showToast('📖 Full recipe for ${r.title} loading...')">View Full Recipe</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== SESSIONS =====================
+const sessionsData=[
+  {doc:'Dr. Ananya Sharma',spec:'Cardiologist',topic:'Heart Health in Young Adults',date:'28 Feb 2026',time:'6:00 PM',type:'Live',emoji:'❤️'},
+  {doc:'Dr. Ramesh Gupta',spec:'Diabetologist',topic:'Managing Diabetes with Diet',date:'2 Mar 2026',time:'5:00 PM',type:'Live',emoji:'🩸'},
+  {doc:'Dr. Priya Menon',spec:'Gynaecologist',topic:'Prenatal Care & Nutrition',date:'5 Mar 2026',time:'4:00 PM',type:'Live',emoji:'🌸'},
+  {doc:'Dr. Krishnamurti',spec:'Neurologist',topic:'Migraine Management',date:'7 Mar 2026',time:'7:00 PM',type:'Live',emoji:'🧠'},
+  {doc:'Dr. Lakshmi Devi',spec:'Paediatrician',topic:'Child Vaccination & Growth',date:'Recorded',time:'Watch Anytime',type:'Recorded',emoji:'👶'},
+  {doc:'Dr. Venkat Rao',spec:'Dermatologist',topic:'Skin Care in Monsoon',date:'Recorded',time:'Watch Anytime',type:'Recorded',emoji:'✨'},
+];
+function initSessions(){
+  document.getElementById('sessionsList').innerHTML=sessionsData.map(s=>`
+    <div class="session-card">
+      <div class="doc-avatar">${s.emoji}</div>
+      <div class="session-info">
+        <div class="session-name">${s.doc}</div>
+        <div class="session-meta">${s.spec} · <b>${s.topic}</b></div>
+        <div class="session-meta" style="margin-top:4px;">📅 ${s.date} · ⏰ ${s.time}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;align-items:flex-end;">
+        <span class="session-badge" style="${s.type==='Recorded'?'background:rgba(168,85,247,0.1);color:var(--accent4);border-color:rgba(168,85,247,0.2);':''}">${s.type==='Live'?'🔴 Live':'📹 Recorded'}</span>
+        <button class="btn-primary" style="font-size:11px;padding:7px 14px;" onclick="showToast('✅ Registered for ${s.doc} session!')">
+          ${s.type==='Live'?'Register':'Watch Now'}
+        </button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ===================== EYE / RETINAL =====================
+function analyzeEye(){
+  const rs=parseFloat(document.getElementById('re-rs').value)||0;
+  const ls=parseFloat(document.getElementById('re-ls').value)||0;
+  const screen=parseFloat(document.getElementById('re-screen').value)||8;
+  document.getElementById('eyeEmpty').style.display='none';
+  const ec=document.getElementById('eyeContent');
+  ec.style.display='block';
+  const maxScreen=Math.abs(rs)>3||Math.abs(ls)>3?4:Math.abs(rs)>1?6:8;
+  const needsReduce=screen>maxScreen;
+  ec.innerHTML=`
+    <div style="padding:16px;background:rgba(0,229,176,0.06);border-radius:12px;border:1px solid rgba(0,229,176,0.15);margin-bottom:16px;">
+      <div style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--accent);margin-bottom:8px;">📱 Screen Time Recommendation</div>
+      <div style="font-size:13px;color:var(--muted);">Current: <b>${screen} hrs/day</b><br>Recommended: <b style="color:${needsReduce?'var(--danger)':'var(--success)'}">&lt; ${maxScreen} hrs/day</b><br>${needsReduce?'⚠️ Reduce screen time immediately!':'✅ Good screen habits!'}</div>
+    </div>
+    <div style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--accent2);margin-bottom:8px;">👁️ Eye Care Routine</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.8;margin-bottom:14px;">
+      • Follow 20-20-20 rule: Every 20 min, look at something 20 feet away for 20 seconds<br>
+      • Blink consciously — use lubricating eye drops if dry<br>
+      • Maintain 50-70 cm screen distance<br>
+      • Do palming exercises: rub palms, cover eyes for 30 sec
+    </div>
+    <div style="font-family:'Rajdhani',sans-serif;font-weight:700;color:var(--accent3);margin-bottom:8px;">🥕 Foods for Eye Health</div>
+    <div style="font-size:13px;color:var(--muted);line-height:1.8;">
+      Carrots, sweet potatoes, spinach, kale (Vitamin A & lutein)<br>
+      Fish (omega-3), eggs, citrus fruits (Vitamin C)<br>
+      ${Math.abs(rs)>3||Math.abs(ls)>3?'<br>⚠️ High myopia detected. Annual retinal check mandatory.':''}
+    </div>
+  `;
+  showToast('👁️ Eye care plan generated');
+}
+
+// ===================== BABY CARE =====================
+const babyData={
+  feeding:[
+    {icon:'🤱',title:'0-6 Months: Exclusive Breastfeeding',desc:'ONLY breast milk — no water, formula, juices, or solids needed. Feed on demand, 8-12 times/day.'},
+    {icon:'🥣',title:'6-8 Months: First Foods',desc:'Introduce single-ingredient purees: rice cereal, mashed banana, sweet potato, pureed dal. 1-2 times/day.'},
+    {icon:'🍽️',title:'8-12 Months: Diverse Foods',desc:'Soft mashed family foods: khichdi, idli, curd, soft fruits, vegetables. 3 meals + 2 snacks.'},
+    {icon:'🥛',title:'12-24 Months: Family Foods',desc:'All family foods (mashed/chopped), 3 meals + 2 snacks. Whole cow milk from 12 months.'},
+  ],
+  milestones:[
+    {icon:'😊',title:'1-3 Months',desc:'Smiles, follows faces, coos, lifts head briefly during tummy time, recognizes parents\' voices.'},
+    {icon:'🤲',title:'3-6 Months',desc:'Rolls over, grabs objects, laughs, babbles, holds head steady, reaches for toys, sits with support.'},
+    {icon:'🧸',title:'6-9 Months',desc:'Sits without support, starts crawling, responds to name, transfers objects between hands.'},
+    {icon:'🚶',title:'9-12 Months',desc:'Pulls to stand, cruises along furniture, first words ("mama","dada"), waves bye.'},
+  ],
+  vaccines:[
+    {icon:'💉',title:'Birth',desc:'BCG (TB), Oral Polio Vaccine (OPV 0), Hepatitis B-1. Given before hospital discharge.'},
+    {icon:'💉',title:'6 Weeks',desc:'DPT-1, OPV-1, Hib-1, Rotavirus-1, PCV-1, IPV-1, Hepatitis B-2. 6 vaccines in one visit!'},
+    {icon:'💉',title:'9 Months',desc:'MMR-1 (Measles-Mumps-Rubella), Vitamin A first dose. Critical for protection.'},
+    {icon:'💊',title:'Vitamin A',desc:'Given every 6 months from 9 months to 5 years. Prevents blindness and reduces childhood mortality.'},
+  ],
+  symptoms:[
+    {icon:'🌡️',title:'Fever in Babies',desc:'Any fever in baby under 3 months: IMMEDIATE emergency care. Give paracetamol suspension (as directed). Never aspirin.'},
+    {icon:'😢',title:'Persistent Crying',desc:'Colic (3+ hrs daily, 3+ days/week): normal until 3-4 months. Try gentle rocking, warm bath, bicycle legs.'},
+    {icon:'🤒',title:'Diarrhea in Infants',desc:'Give ORS immediately. Continue breastfeeding. Signs of dehydration: sunken eyes, no tears — EMERGENCY.'},
+    {icon:'🚨',title:'Emergency Signs',desc:'CALL 108 IMMEDIATELY: Difficulty breathing, seizures, high-pitched unusual cry, bulging fontanelle, purple/blue lips.'},
+  ],
+  tips:[
+    {icon:'🛌',title:'Safe Sleep (SIDS Prevention)',desc:'Always place baby on back. Firm flat mattress. No pillows, loose bedding. Room-share for 6+ months.'},
+    {icon:'🧼',title:'Hygiene & Bath',desc:'Sponge bath until cord stump falls (7-21 days). 2-3 baths/week sufficient. Mild baby soap.'},
+    {icon:'☀️',title:'Sunlight & Vitamin D',desc:'5-10 minutes of morning sunlight daily prevents Vitamin D deficiency. Supplement 400 IU/day from birth.'},
+    {icon:'🧠',title:'Brain Development',desc:'Talk, sing, and read to baby daily from birth. Skin-to-skin contact builds attachment. Zero screens before 18 months.'},
+  ],
+};
+function showBabySection(sec,btn){
+  document.querySelectorAll('#baby .chip').forEach(b=>b.classList.remove('sel'));
+  if(btn)btn.classList.add('sel');
+  else document.querySelector('#baby .chip')?.classList.add('sel');
+  const data=babyData[sec]||babyData.feeding;
+  document.getElementById('babyContent').innerHTML=data.map(d=>`
+    <div class="feature-card">
+      <div class="card-icon" style="background:rgba(255,170,0,0.1);color:var(--warn);font-size:26px;">${d.icon}</div>
+      <div class="card-title">${d.title}</div>
+      <div class="card-desc">${d.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ===================== HEALTH TIPS =====================
+const healthTips=[
+  {icon:'💧',title:'Hydration',tip:'Drink 8-10 glasses of water daily. Start with 2 glasses every morning on empty stomach. Proper hydration improves skin, kidneys, and energy.'},
+  {icon:'🌅',title:'Sleep Hygiene',tip:'7-8 hours of quality sleep is non-negotiable. Sleep before 11 PM for maximum hormonal benefit. Avoid screens 1 hour before bed.'},
+  {icon:'🥗',title:'Eat the Rainbow',tip:'Eat 5 colors of vegetables and fruits daily. Include dark leafy greens at every meal. Minimize processed and packaged foods.'},
+  {icon:'🚶',title:'Move Every Hour',tip:'Sitting for 8+ hours daily is as dangerous as smoking. Set alarm to stand/walk every 45-60 minutes.'},
+  {icon:'🧘',title:'Manage Stress',tip:'Chronic stress causes 80% of diseases. Practice 10 minutes of deep breathing or meditation daily.'},
+  {icon:'🦷',title:'Oral Health',tip:'Brush twice daily with fluoride toothpaste, floss once daily. Oral bacteria linked to heart disease and diabetes.'},
+  {icon:'☀️',title:'Vitamin D',tip:'70% of Indians are Vitamin D deficient. 15-20 minutes of morning sun exposure daily. Eat eggs, fatty fish, fortified milk.'},
+  {icon:'🚭',title:'Avoid Tobacco',tip:'Tobacco causes 1 in 5 deaths globally. Quitting reduces heart disease risk by 50% within 1 year.'},
+  {icon:'🍺',title:'Limit Alcohol',tip:'Maximum 1 drink/day for women, 2 for men. Alcohol increases liver disease, cancer, and mental health issues.'},
+  {icon:'🔬',title:'Regular Checkups',tip:'Annual blood pressure, blood sugar, cholesterol screening — even if you feel fine.'},
+  {icon:'💊',title:'Medicine Safety',tip:'Never take antibiotics without prescription. Complete the full course — stopping early creates resistant bacteria.'},
+  {icon:'🧠',title:'Mental Health',tip:'Mental health equals physical health. Seek help without shame. India helplines: iCall 9152987821, Vandrevala 1860-2662-345.'},
+];
+function initTips(){
+  document.getElementById('tipsGrid').innerHTML=healthTips.map(tip=>`
+    <div class="tip-card">
+      <div class="tip-icon">${tip.icon}</div>
+      <div><div class="tip-title">${tip.title}</div><div class="tip-text">${tip.tip}</div></div>
+    </div>
+  `).join('');
+}
+
+// ===================== QR =====================
+function generateQR(){
+  const n=document.getElementById('qr-name').value;
+  const id=document.getElementById('qr-id').value;
+  const b=document.getElementById('qr-blood').value;
+  if(!n||!id){showToast('⚠️ Enter name and ID');return;}
+  document.getElementById('qrOutput').innerHTML=`
+    <div style="padding:16px;background:var(--surface);border-radius:12px;border:1px solid var(--border);text-align:center;">
+      <div style="font-size:48px;margin-bottom:8px;">🪪</div>
+      <div style="font-family:'Rajdhani',sans-serif;font-size:16px;font-weight:700;color:var(--accent);">${n}</div>
+      <div style="font-size:12px;color:var(--muted);">ID: ${id} · Blood: ${b}</div>
+      <div style="font-size:11px;color:var(--success);margin-top:6px;">✅ Health Card Generated</div>
+    </div>`;
+  showToast('🪪 Health card generated!');
+}
+
+// ===================== TOAST =====================
+function showToast(msg){
+  const old=document.querySelector('.toast');if(old)old.remove();
+  const tp=document.createElement('div');tp.className='toast';
+  tp.innerHTML=`<span>${msg}</span>`;
+  document.body.appendChild(tp);setTimeout(()=>tp.remove(),3500);
+}
+
+// ===================== FEATURE CARD MOUSE EFFECT =====================
+document.querySelectorAll('.feature-card').forEach(card=>{
+  card.addEventListener('mousemove',e=>{
+    const r=card.getBoundingClientRect();
+    card.style.setProperty('--mx',((e.clientX-r.left)/r.width*100)+'%');
+    card.style.setProperty('--my',((e.clientY-r.top)/r.height*100)+'%');
+  });
+});
+
+// ===================== INIT =====================
+// Apply saved lang on load
+(function(){
+  const saved=localStorage.getItem('swaasthyaLang')||'en';
+  document.getElementById('globalLang').value=saved;
+  if(saved!=='en') setLang(saved);
+})();
+
+initHome();
+initRecipes();
+initSessions();
+initCheckup();
+initTips();
+showBabySection('feeding',null);
+initChat();
+</script>
+</body>
+</html>
